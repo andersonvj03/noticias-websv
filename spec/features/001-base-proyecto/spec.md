@@ -17,7 +17,7 @@ Todas las demás features dependen de tener el stack, los tokens visuales y el d
 - [x] Los tokens de color, tipografías y modo oscuro/claro de `tech-stack.md` están definidos con `@theme` y se ven en la página base.
 - [x] El layout responde a los tres tamaños (móvil < 768 px, tablet, escritorio) con los huecos del mapa y del feed.
 - [x] Drizzle conecta con Supabase y `pnpm db:migrate` aplica una migración inicial (extensión PostGIS habilitada).
-- [ ] El sitio está desplegado en Vercel y cada PR genera un preview.
+- [x] El sitio está desplegado en Vercel y cada PR genera un preview.
 - [x] Existe `.env.example` con todas las variables necesarias y `.env*` está en `.gitignore`.
 - [ ] Lighthouse (móvil) en la página base: Performance ≥ 90, Accesibilidad ≥ 95.
 
