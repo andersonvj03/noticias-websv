@@ -24,3 +24,15 @@ MapLibre GL JS con un **estilo propio mínimo** (fondo sólido + capas GeoJSON l
 
 - **Datos de límites 2024 desactualizados o con errores** — contrastar nombres y códigos con la ley de reorganización territorial; documentar la fuente.
 - **Rendimiento en móviles modestos** — simplificación agresiva (tolerancia ajustada por nivel) y `maxZoom` razonable (12).
+
+## Ajustes durante la implementación
+
+- **Fuente de límites: OCHA COD-AB (HDX `cod-ab-slv`)** — trae ya los tres niveles de 2024 (14 / 44 / 262) con códigos `SLV.001.001.001`; la asignación distrito → municipio se contrastó con el art. 1 del Decreto 762 (coincide en los 262, solo 6 diferencias de grafía). Licencia CC BY-IGO en HDX, pero la geometría deriva de GADM (no comercial): válido para este portafolio, a sustituir si el sitio se monetiza. Detalle y checksums en `data/geo/LICENSE.md`.
+- **Códigos de OCHA como identificadores** — no hay un código oficial publicado para los 44 municipios / 262 distritos y los nombres de distrito se repiten, así que `code` es el pcode de OCHA (`promoteId` en MapLibre).
+- **Una sola simplificación** — `geo:build` simplifica los distritos (15 % de vértices, precisión 0,0001°) y disuelve municipios y departamentos a partir de ellos: los tres niveles comparten bordes exactos. Resultado: 25 / 40 / 88 KB gzip.
+- **Etiquetas como HTML, no capas `symbol`** — una capa de texto de MapLibre exige un servidor de *glyphs*; para no depender de terceros, los 14 nombres de departamento son `Marker` HTML con IBM Plex Mono (ocultos por debajo de zoom 7.6, donde se amontonan en móvil, y desde zoom 9) y los nombres de municipios y distritos se ven en un tooltip HTML.
+- **Worker de MapLibre 6** — MapLibre calcula la URL de su *worker* a partir de su propio módulo, que el bundler reescribe; se fija con `setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url))` para que Turbopack lo emita como asset.
+- **`maxBounds` amplio en latitud** — MapLibre no muestra nada fuera de `maxBounds`; con un margen pequeño un móvil vertical (360 × 740) no podía alejarse lo suficiente para ver el país entero. Queda en 91,4° O – 86,4° O y 11° N – 16,6° N.
+- **Gestos cooperativos por debajo de 1024 px** — en móvil la página tiene que poder desplazarse más allá del mapa hasta el feed, así que mover el mapa requiere dos dedos.
+- **Sin dependencias nuevas** — `maplibre-gl`, `zustand` y `mapshaper` ya estaban instaladas (001); los tipos `geojson` llegan con MapLibre.
+- **Test E2E del conmutador de tema** — con el mapa la hidratación tarda algo más y un clic temprano se perdía; el test reintenta hasta que el tema se aplica.

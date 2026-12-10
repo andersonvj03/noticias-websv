@@ -22,11 +22,14 @@ test.describe("Página base", () => {
     const html = page.locator("html");
     const toggle = page.getByRole("button", { name: /modo (claro|oscuro)/i });
 
-    const before = await toggle.getAttribute("aria-label");
-    await toggle.click();
+    // A click that lands before hydration does nothing; retry until the theme is applied.
+    await expect(async () => {
+      await toggle.click();
+      await expect(html).toHaveAttribute("data-theme", /^(light|dark)$/, { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     const theme = await html.getAttribute("data-theme");
-    expect(theme === "light" || theme === "dark").toBe(true);
-    await expect(toggle).not.toHaveAttribute("aria-label", before ?? "");
+    const label = theme === "light" ? "Cambiar a modo oscuro" : "Cambiar a modo claro";
+    await expect(toggle).toHaveAttribute("aria-label", label);
 
     await page.reload();
     await expect(html).toHaveAttribute("data-theme", theme ?? "");

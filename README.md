@@ -37,6 +37,10 @@ La primera vez que ejecutes los E2E: `pnpm exec playwright install chromium`.
 
 No hay Postgres local: el desarrollo usa un proyecto de Supabase (gratuito) con PostGIS. Rellena `.env.local` y ejecuta `pnpm db:migrate`.
 
+## Datos geográficos
+
+Los límites de departamentos, municipios y distritos (división territorial de 2024) vienen del COD-AB de OCHA publicado en HDX. Los originales están en `data/geo/raw/`, y `pnpm geo:build` genera a partir de ellos los GeoJSON simplificados de `public/geo/`. La fuente, la licencia y sus limitaciones están en [`data/geo/LICENSE.md`](data/geo/LICENSE.md).
+
 ## Claude Code
 
 `.claude/settings.json` activa los plugins `frontend-design` y `context7` (marketplace oficial `claude-plugins-official`). Cada persona que clone el repo debe instalarlos una vez desde la app de Claude o con:
