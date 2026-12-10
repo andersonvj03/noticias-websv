@@ -10,7 +10,7 @@
 - [x] Test: el rol `anon` no puede insertar en `news`.
 - [x] Documentar el contrato de la API en `docs/api.md`.
 - [x] Validar contra los criterios de aceptación de `spec.md`.
-- [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
+- [x] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
 
 ## Mantenimiento (checklist recurrente)
 

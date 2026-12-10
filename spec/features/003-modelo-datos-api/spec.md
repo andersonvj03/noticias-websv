@@ -1,6 +1,6 @@
 # 003 · Modelo de datos y API de noticias
 
-**Estado:** implementada (pendiente de revisión)
+**Estado:** hecha
 
 ## Qué hace
 
