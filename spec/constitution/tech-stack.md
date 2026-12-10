@@ -12,17 +12,17 @@ Cómo está construido **Noticias Interactivas SV** y las reglas que todo el có
 - **Estilos:** Tailwind CSS v4, con tokens de diseño declarados en CSS mediante `@theme` (sin `tailwind.config.js`).
 - **Base de datos:** PostgreSQL 16 en Supabase con extensión PostGIS. ORM: Drizzle ORM (`drizzle-orm/pg-core`) + `drizzle-kit` para migraciones.
 - **Tiempo real:** Supabase Realtime (`postgres_changes`, evento `INSERT` sobre `public.news`). Respaldo: sondeo cada 60 s a `/api/news?since=`.
-- **Ingesta:** worker TypeScript (`src/ingest/`) ejecutado por cron cada 5 min (Vercel Cron → Route Handler protegido). Parseo con `rss-parser`, validación con `zod`.
+- **Ingesta:** worker TypeScript (`src/ingest/`) ejecutado cada 5 min por `pg_cron` + `pg_net` en Supabase, que llama al Route Handler protegido (el plan Hobby de Vercel solo permite crons diarios). Parseo con `rss-parser`, validación con `zod`.
 - **Clasificación opcional con IA:** Claude Haiku 5.5 (`claude-haiku-5-5`) solo como respaldo cuando el gazetteer no resuelve la ubicación o la categoría. Desactivable por variable de entorno.
 - **Tests:** Vitest (unitarios e integración) + Playwright (E2E del mapa y el feed).
 - **Lint / formato:** ESLint (config de Next) + Prettier.
-- **Despliegue:** Vercel (web + cron) y Supabase (BD + Realtime). Rama `main` = producción; cada PR genera un preview.
+- **Despliegue:** Vercel (web + API) y Supabase (BD + Realtime + programación de la ingesta). Rama `main` = producción; cada PR genera un preview.
 
 ## Archivos / módulos clave
 
 - `src/app/` — rutas de Next.js (página del mapa, `/departamento/[slug]`, `/api/*`).
 - `src/app/api/news/route.ts` — API pública de lectura de noticias (filtros, paginación).
-- `src/app/api/ingest/route.ts` — endpoint que dispara la ingesta (solo cron, protegido con `CRON_SECRET`).
+- `src/app/api/ingest/route.ts` — endpoint que dispara la ingesta (solo el programador `pg_cron`, protegido con `CRON_SECRET`).
 - `src/components/map/` — mapa MapLibre, capas, marcadores, popups y animaciones.
 - `src/components/feed/` — feed lateral, teletipo de última hora, tarjeta de noticia.
 - `src/ingest/` — fuentes, parsers, normalización, deduplicación.

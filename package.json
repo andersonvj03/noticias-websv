@@ -16,6 +16,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
     "ingest": "tsx --env-file-if-exists=.env.local scripts/ingest.ts",
+    "ingest:schedule": "tsx --env-file-if-exists=.env.local scripts/schedule-ingest.ts",
     "geo:build": "tsx --env-file-if-exists=.env.local scripts/geo-build.ts",
     "geo:eval": "tsx --env-file-if-exists=.env.local scripts/geo-eval.ts"
   },

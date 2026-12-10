@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic Atom feed. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom ficticio</title>
+  <entry>
+    <title>Inauguran aulas renovadas en centro escolar de Chalatenango</title>
+    <link href="https://atom.example/educacion/aulas"/>
+    <updated>2026-12-10T15:30:00Z</updated>
+    <summary>El Ministerio de Educación entregó cuatro aulas.</summary>
+  </entry>
+</feed>

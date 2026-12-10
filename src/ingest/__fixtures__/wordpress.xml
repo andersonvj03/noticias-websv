@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic feed with the structure of a WordPress outlet (fictitious content). -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ficticio</title>
+    <link>https://diario.example</link>
+    <item>
+      <title>Capturan a pandilleros en San Miguel durante operativo de la PNC</title>
+      <link>https://diario.example/nacionales/capturan-pandilleros/?utm_source=rss&amp;utm_medium=rss&amp;fbclid=abc#comentarios</link>
+      <pubDate>Thu, 10 Dec 2026 20:45:46 +0000</pubDate>
+      <dc:creator>Redacción</dc:creator>
+      <description><![CDATA[<p>La Polic&iacute;a Nacional Civil inform&oacute; de la captura de cinco personas&nbsp;en el oriente del pa&iacute;s.</p> <p>The post <a href="https://diario.example/x">Capturan a pandilleros</a> appeared first on <a href="https://diario.example">Diario Ficticio</a>.</p>]]></description>
+      <content:encoded><![CDATA[<p>ARTÍCULO COMPLETO QUE NUNCA DEBE GUARDARSE.</p>]]></content:encoded>
+      <media:thumbnail url="https://diario.example/img/operativo.jpg" />
+    </item>
+    <item>
+      <title>Festival de música tradicional llena la plaza de Suchitoto</title>
+      <link>https://diario.example/cultura/festival-suchitoto/</link>
+      <pubDate>Thu, 10 Dec 2026 18:00:00 -0600</pubDate>
+      <description><![CDATA[Cientos de personas asistieron al festival &#8220;Raíces&#8221; [&#8230;]]]></description>
+    </item>
+    <item>
+      <title>Capturan a pandilleros en San Miguel durante operativo de la PNC</title>
+      <link>https://diario.example/nacionales/capturan-pandilleros/?utm_campaign=repeat</link>
+      <pubDate>Thu, 10 Dec 2026 20:45:46 +0000</pubDate>
+      <description>Repetida por el feed con otros parámetros de seguimiento.</description>
+    </item>
+    <item>
+      <title></title>
+      <link>https://diario.example/sin-titulo/</link>
+      <description>Ítem sin titular: se descarta.</description>
+    </item>
+  </channel>
+</rss>

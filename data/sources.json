@@ -1,0 +1,78 @@
+{
+  "$comment": "Catálogo de medios (feature 004). Solo feeds públicos permitidos por robots.txt. Revisado el 2026-12-10; ver spec/features/004-ingesta-noticias/plan.md.",
+  "sources": [
+    {
+      "slug": "diario-el-salvador",
+      "name": "Diario El Salvador",
+      "feedUrl": "https://diarioelsalvador.com/rss.xml",
+      "homepage": "https://diarioelsalvador.com",
+      "active": true,
+      "robots": "Permite el feed a bots genéricos (bloquea solo /api/, /buscar y bots de IA por nombre).",
+      "terms": "Permite reproducción parcial con atribución y enlace directo; prohíbe la extracción masiva automatizada y el uso comercial sin permiso. Se usa su RSS oficial y solo titular, extracto y enlace."
+    },
+    {
+      "slug": "diario-co-latino",
+      "name": "Diario Co Latino",
+      "feedUrl": "https://www.diariocolatino.com/feed/",
+      "homepage": "https://www.diariocolatino.com",
+      "active": true,
+      "robots": "User-agent: * sin restricciones.",
+      "terms": "Sin página de términos; pie «Todos los derechos reservados». Solo titular, extracto y enlace."
+    },
+    {
+      "slug": "la-pagina",
+      "name": "La Página",
+      "feedUrl": "https://lapagina.com.sv/feed/",
+      "homepage": "https://lapagina.com.sv",
+      "active": true,
+      "robots": "Sin reglas (solo señales de contenido de Cloudflare).",
+      "terms": "No se encontró página de términos. El feed incluye el artículo completo (content:encoded), que se ignora."
+    },
+    {
+      "slug": "contrapunto",
+      "name": "ContraPunto",
+      "feedUrl": "https://www.contrapunto.com.sv/feed/",
+      "homepage": "https://www.contrapunto.com.sv",
+      "active": true,
+      "robots": "User-agent: * bloquea solo wp-admin; Crawl-delay 25 (una petición cada 5 min lo respeta).",
+      "terms": "Sin página de términos; pie «Todos los derechos reservados». Solo titular, extracto y enlace."
+    },
+    {
+      "slug": "diario-la-huella",
+      "name": "Diario La Huella",
+      "feedUrl": "https://diariolahuella.com/feed/",
+      "homepage": "https://diariolahuella.com",
+      "active": true,
+      "cacheBust": true,
+      "robots": "Sin grupo para bots genéricos.",
+      "terms": "No se encontró página de términos. Su CDN puede servir una copia antigua del feed: se añade un parámetro anticaché. El feed incluye el artículo completo, que se ignora."
+    },
+    {
+      "slug": "el-diario-de-hoy",
+      "name": "El Diario de Hoy",
+      "feedUrl": "https://www.elsalvador.com/sitemap.rss",
+      "homepage": "https://www.elsalvador.com",
+      "active": true,
+      "robots": "User-agent: * bloquea solo wp-admin y plugins.",
+      "terms": "El aviso legal no trata la reproducción. Es un «sitemap RSS»: solo titular y fecha (sin extracto). Su feed oficial (/feed) está abandonado desde 2026."
+    },
+    {
+      "slug": "ultima-hora-sv",
+      "name": "Última Hora SV",
+      "feedUrl": "https://ultimahora.sv/feed/",
+      "homepage": "https://ultimahora.sv",
+      "active": true,
+      "robots": "User-agent: * bloquea solo /wp-admin/.",
+      "terms": "No se encontró página de términos. Volumen bajo."
+    },
+    {
+      "slug": "gatoencerrado",
+      "name": "GatoEncerrado",
+      "feedUrl": "https://gatoencerrado.news/feed/",
+      "homepage": "https://gatoencerrado.news",
+      "active": true,
+      "robots": "Bloquea los feeds de sección (/*/feed/), no el feed principal /feed/.",
+      "terms": "No se encontró página de términos. Periodismo de investigación, volumen bajo."
+    }
+  ]
+}

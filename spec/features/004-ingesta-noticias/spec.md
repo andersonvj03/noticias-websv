@@ -1,6 +1,6 @@
 # 004 · Ingesta de noticias
 
-**Estado:** propuesta
+**Estado:** implementada (pendiente de revisión)
 
 ## Qué hace
 
@@ -12,15 +12,15 @@ Sin un flujo constante de noticias el mapa está vacío. Es la pieza que hace qu
 
 ## Criterios de aceptación
 
-- [ ] El catálogo incluye al menos 6 medios salvadoreños con feed público verificado (nombre, URL del feed, web, licencia/condiciones revisadas).
-- [ ] Una ejecución procesa todas las fuentes activas en < 60 s y registra por fuente: nuevas, duplicadas, errores.
-- [ ] Una noticia ya guardada (misma URL canónica) no se inserta dos veces, aunque cambien parámetros `utm_*` o el feed la repita.
-- [ ] El extracto se limpia de HTML y se recorta a ≤ 300 caracteres sin cortar palabras.
-- [ ] Cada noticia recibe una categoría del enum (por reglas de palabras clave; `otros` si no hay coincidencia).
-- [ ] Una fuente caída o con XML inválido se marca con `lastError` y no impide procesar las demás.
-- [ ] `/api/ingest` responde 401 sin `Authorization: Bearer <CRON_SECRET>`.
-- [ ] Se respeta `robots.txt` y un *User-Agent* identificable del proyecto (sin datos personales).
-- [ ] `pnpm ingest` permite ejecutarla en local contra la BD de desarrollo.
+- [x] El catálogo incluye al menos 6 medios salvadoreños con feed público verificado (nombre, URL del feed, web, licencia/condiciones revisadas). _(8 medios en `data/sources.json`.)_
+- [x] Una ejecución procesa todas las fuentes activas en < 60 s y registra por fuente: nuevas, duplicadas, errores. _(5–9 s con los 8 medios.)_
+- [x] Una noticia ya guardada (misma URL canónica) no se inserta dos veces, aunque cambien parámetros `utm_*` o el feed la repita.
+- [x] El extracto se limpia de HTML y se recorta a ≤ 300 caracteres sin cortar palabras.
+- [x] Cada noticia recibe una categoría del enum (por reglas de palabras clave; `otros` si no hay coincidencia).
+- [x] Una fuente caída o con XML inválido se marca con `lastError` y no impide procesar las demás.
+- [x] `/api/ingest` responde 401 sin `Authorization: Bearer <CRON_SECRET>`.
+- [x] Se respeta `robots.txt` y un *User-Agent* identificable del proyecto (sin datos personales).
+- [x] `pnpm ingest` permite ejecutarla en local contra la BD de desarrollo.
 
 ## Fuera de alcance
 

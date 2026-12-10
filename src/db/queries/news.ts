@@ -3,11 +3,9 @@ import { and, desc, eq, gte, inArray, isNotNull, lt, sql, type SQL } from "drizz
 import { encodeCursor } from "@/lib/news-cursor";
 import type { NewsQuery } from "@/lib/validation/news-query";
 import type { NewsFeatureCollection, NewsItem, NewsPage } from "@/types/news";
-import { getDb, type Db } from "../client";
+import { getDb } from "../client";
+import type { Queryable } from "../types";
 import { news, sources } from "../schema";
-
-/** The app client or an open transaction (tests run inside one and roll it back). */
-export type Queryable = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 /** `since` is inclusive and `until` exclusive, so consecutive ranges never overlap. */
 function filters(query: Pick<NewsQuery, "since" | "until" | "categories" | "department">) {

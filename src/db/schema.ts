@@ -42,12 +42,18 @@ export const sources = pgTable(
   "sources",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    /** Key in data/sources.json (null for demo sources created by the seed). */
+    slug: text("slug").unique(),
     name: text("name").notNull(),
     feedUrl: text("feed_url").notNull().unique(),
     homepage: text("homepage").notNull(),
     active: boolean("active").notNull().default(true),
     lastFetchedAt: timestamp("last_fetched_at", { withTimezone: true }),
+    lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
     lastError: text("last_error"),
+    /** Validators for conditional requests (If-None-Match / If-Modified-Since). */
+    etag: text("etag"),
+    lastModified: text("last_modified"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   () => [
