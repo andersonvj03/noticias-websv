@@ -1,6 +1,6 @@
 # 002 · Mapa interactivo de El Salvador
 
-**Estado:** implementada (pendiente de revisión)
+**Estado:** hecha
 
 ## Qué hace
 

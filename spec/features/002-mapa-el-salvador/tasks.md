@@ -12,7 +12,7 @@
 - [x] E2E Playwright: clic en "San Salvador" hace zoom y lo resalta; botón restablece la vista.
 - [x] Medir peso de GeoJSON inicial (≤ 150 KB gzip). _(25 KB gzip; lo comprueban `geo:build` y `geo-data.test.ts`.)_
 - [x] Validar contra los criterios de aceptación de `spec.md`.
-- [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
+- [x] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
 
 ## Mantenimiento (checklist recurrente)
 
