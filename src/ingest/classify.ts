@@ -1,6 +1,9 @@
 import { z } from "zod";
 import rulesFile from "../../data/categories.json";
+import { foldText } from "../geo/normalize-text";
 import { CATEGORIES, type CategorySlug } from "../lib/categories";
+
+export { foldText };
 
 const TITLE_WEIGHT = 3;
 const SUMMARY_WEIGHT = 1;
@@ -12,16 +15,6 @@ const slugs = CATEGORIES.map((c) => c.slug).filter((s) => s !== "otros") as [
 const rulesSchema = z.object({
   rules: z.partialRecord(z.enum(slugs), z.array(z.string().min(1)).min(1)),
 });
-
-/** Lowercase, no accents, single spaces: "Régimen  de Excepción" → "regimen de excepcion". */
-export function foldText(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function keywordRegExp(keyword: string): RegExp {
   const folded = foldText(keyword);

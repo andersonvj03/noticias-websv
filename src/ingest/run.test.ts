@@ -23,6 +23,7 @@ vi.mock("./persist", () => ({
       return items.length;
     },
   ),
+  existingHashes: vi.fn(async () => new Set<string>()),
   recordSuccess: vi.fn(async () => {}),
   recordFailure: vi.fn(async (_db: unknown, sourceId: string, _at: Date, message: string) => {
     failures.push({ sourceId, message });

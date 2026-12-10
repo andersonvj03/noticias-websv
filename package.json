@@ -18,7 +18,8 @@
     "ingest": "tsx --env-file-if-exists=.env.local scripts/ingest.ts",
     "ingest:schedule": "tsx --env-file-if-exists=.env.local scripts/schedule-ingest.ts",
     "geo:build": "tsx --env-file-if-exists=.env.local scripts/geo-build.ts",
-    "geo:eval": "tsx --env-file-if-exists=.env.local scripts/geo-eval.ts"
+    "geo:eval": "tsx --env-file-if-exists=.env.local scripts/geo-eval.ts",
+    "geo:backfill": "tsx --env-file-if-exists=.env.local scripts/geo-backfill.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
