@@ -1,0 +1,9 @@
+# pnpm 12 blocks dependency install scripts unless listed here.
+allowBuilds:
+  # Needed by Vitest (vite) and drizzle-kit.
+  esbuild: true
+  # Optional native extras pulled by mapshaper (GeoPackage, msgpack); not used, JS fallbacks work.
+  better-sqlite3: false
+  msgpackr-extract: false
+  sharp: false
+  unrs-resolver: false

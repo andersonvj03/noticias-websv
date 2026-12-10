@@ -1,0 +1,17 @@
+# 001 · Base del proyecto — Tareas
+
+- [x] Crear proyecto Next.js 16 con TS strict, App Router y `src/`; fijar Node en `.nvmrc` (24, ver Decisiones en `plan.md`).
+- [x] Instalar y configurar Tailwind v4 (`@tailwindcss/turbopack`) con todos los tokens en `@theme static`.
+- [x] Cargar Fraunces, IBM Plex Sans e IBM Plex Mono con `next/font`.
+- [x] Implementar modo oscuro/claro con conmutador y respeto a `prefers-color-scheme`.
+- [x] Construir `SiteHeader`, `LiveIndicator`, `MapSlot` y `FeedSlot` con layout responsive.
+- [x] Configurar Drizzle + cliente Postgres y migración inicial con PostGIS (`drizzle/0000_init.sql`).
+- [x] Configurar Prettier, ESLint, `tsc --noEmit`, Vitest y Playwright (9 tests unitarios, 6 E2E en escritorio y móvil).
+- [x] Crear workflow de CI en GitHub Actions (`.github/workflows/ci.yml`).
+- [ ] Crear el repositorio en GitHub y subir el código (pendiente del autor).
+- [ ] Crear el proyecto de Supabase, rellenar `.env.local` y ejecutar `pnpm db:migrate` (pendiente del autor).
+- [ ] Enlazar con Vercel, cargar variables de entorno y verificar previews por PR (pendiente del autor).
+- [x] Crear `.env.example` y revisar `.gitignore`.
+- [ ] Pasar Lighthouse móvil y anotar resultados en el PR.
+- [ ] Validar contra los criterios de aceptación de `spec.md`.
+- [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.

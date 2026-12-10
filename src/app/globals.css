@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — "sala de redacción de noche".
+ * Raw palette lives in @theme; semantic tokens (--bg, --fg…) switch with the theme
+ * and are exposed to Tailwind through @theme inline. Never hard-code hex values
+ * in components: use these utilities (bg-bg, text-fg, border-line, text-cat-clima…).
+ * `static` keeps every variable in the output even if no utility uses it, because
+ * the map (MapLibre) reads them from JS at runtime.
+ */
+@theme static {
+  /* Raw palette */
+  --color-ink: #0b0f14;
+  --color-ink-raised: #121821;
+  --color-paper: #f4f1ea;
+  --color-paper-raised: #fbf9f4;
+  --color-land: #1a2330;
+  --color-land-light: #e3ddd0;
+  --color-border: #2c3a4d;
+  --color-border-light: #cfc7b6;
+  --color-flag: #0f47af;
+  --color-flag-soft: #3d6fd1;
+  --color-alert: #e5484d;
+  --color-live: #3dd68c;
+
+  /* News categories (checked for AA contrast on ink and paper) */
+  --color-cat-seguridad: #e5484d;
+  --color-cat-politica: #8e7cf0;
+  --color-cat-economia: #3dd68c;
+  --color-cat-clima: #4cb5f5;
+  --color-cat-transito: #f5a524;
+  --color-cat-salud: #f06595;
+  --color-cat-educacion: #2ec4b6;
+  --color-cat-deportes: #a3d65c;
+  --color-cat-cultura: #d4a373;
+  --color-cat-sucesos: #ff7a45;
+  --color-cat-otros: #8b98a9;
+
+  /* Typography (variables injected by next/font in layout.tsx) */
+  --font-display: var(--font-fraunces), "Georgia", serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Motion */
+  --ease-news: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-live-pulse: live-pulse 2s var(--ease-news) infinite;
+
+  @keyframes live-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-live) 70%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+}
+
+/* Semantic tokens consumed by components */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-map-land: var(--map-land);
+  --color-accent: var(--accent);
+}
+
+/* Dark is the default theme */
+:root {
+  color-scheme: dark;
+  --bg: var(--color-ink);
+  --surface: var(--color-ink-raised);
+  --fg: #e8e6e1;
+  --muted: #9aa5b4;
+  --line: var(--color-border);
+  --map-land: var(--color-land);
+  --accent: var(--color-flag-soft);
+}
+
+/* Light theme: explicit choice, or system preference when no choice was saved */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: var(--color-paper);
+  --surface: var(--color-paper-raised);
+  --fg: #171a1f;
+  --muted: #5b6472;
+  --line: var(--color-border-light);
+  --map-land: var(--color-land-light);
+  --accent: var(--color-flag);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: var(--color-paper);
+    --surface: var(--color-paper-raised);
+    --fg: #171a1f;
+    --muted: #5b6472;
+    --line: var(--color-border-light);
+    --map-land: var(--color-land-light);
+    --accent: var(--color-flag);
+  }
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,51 @@
+# Noticias Interactivas SV
+
+Mapa en tiempo real de las noticias de El Salvador: cada noticia del día aparece sobre el departamento, municipio o distrito donde ocurre, con enlace al medio original.
+
+> Estado: en construcción. Ver [`spec/constitution/roadmap.md`](spec/constitution/roadmap.md).
+
+## Requisitos
+
+- Node.js ≥ 24.15 (`.nvmrc`)
+- pnpm (vía corepack: `corepack enable`, o anteponiendo `corepack` a cada comando)
+
+## Puesta en marcha
+
+```bash
+pnpm install
+cp .env.example .env.local   # rellena las variables
+pnpm dev                     # http://localhost:3000
+```
+
+## Scripts
+
+| Comando                               | Qué hace                                         |
+| ------------------------------------- | ------------------------------------------------ |
+| `pnpm dev`                            | Servidor de desarrollo                           |
+| `pnpm build` / `pnpm start`           | Build y servidor de producción                   |
+| `pnpm lint`                           | ESLint + tipos de rutas (`next typegen`) + `tsc` |
+| `pnpm format` / `pnpm format:check`   | Prettier                                         |
+| `pnpm test` / `pnpm test:watch`       | Tests unitarios (Vitest)                         |
+| `pnpm test:e2e`                       | Tests E2E (Playwright, escritorio y móvil)       |
+| `pnpm db:generate` / `pnpm db:migrate` | Migraciones (drizzle-kit)                        |
+| `pnpm geo:build` / `pnpm geo:eval`    | Datos geográficos (features 002 y 005)           |
+| `pnpm db:seed` / `pnpm ingest`        | Datos demo e ingesta manual (features 003 y 004) |
+
+La primera vez que ejecutes los E2E: `pnpm exec playwright install chromium`.
+
+## Base de datos
+
+No hay Postgres local: el desarrollo usa un proyecto de Supabase (gratuito) con PostGIS. Rellena `.env.local` y ejecuta `pnpm db:migrate`.
+
+## Claude Code
+
+`.claude/settings.json` activa los plugins `frontend-design` y `context7` (marketplace oficial `claude-plugins-official`). Cada persona que clone el repo debe instalarlos una vez desde la app de Claude o con:
+
+```bash
+claude plugin install frontend-design@claude-plugins-official --scope project
+claude plugin install context7@claude-plugins-official --scope project
+```
+
+## Documentación
+
+El proyecto sigue Spec Driven Development: toda la documentación está en [`spec/`](spec/README.md) y las reglas para agentes en [`CLAUDE.md`](CLAUDE.md).
