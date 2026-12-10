@@ -13,10 +13,10 @@ Todas las demás features dependen de tener el stack, los tokens visuales y el d
 ## Criterios de aceptación
 
 - [x] `pnpm dev` arranca el sitio en `http://localhost:3000` y muestra la página base sin errores en consola.
-- [ ] `pnpm lint`, `pnpm test` y `pnpm build` terminan sin errores en local y en CI (GitHub Actions) en cada PR. _(Local ✅; CI pendiente de crear el repositorio.)_
+- [x] `pnpm lint`, `pnpm test` y `pnpm build` terminan sin errores en local y en CI (GitHub Actions) en cada PR. _(Primer CI en verde sobre `main`, run 48653736218.)_
 - [x] Los tokens de color, tipografías y modo oscuro/claro de `tech-stack.md` están definidos con `@theme` y se ven en la página base.
 - [x] El layout responde a los tres tamaños (móvil < 768 px, tablet, escritorio) con los huecos del mapa y del feed.
-- [ ] Drizzle conecta con Supabase y `pnpm db:migrate` aplica una migración inicial (extensión PostGIS habilitada).
+- [x] Drizzle conecta con Supabase y `pnpm db:migrate` aplica una migración inicial (extensión PostGIS habilitada).
 - [ ] El sitio está desplegado en Vercel y cada PR genera un preview.
 - [x] Existe `.env.example` con todas las variables necesarias y `.env*` está en `.gitignore`.
 - [ ] Lighthouse (móvil) en la página base: Performance ≥ 90, Accesibilidad ≥ 95.

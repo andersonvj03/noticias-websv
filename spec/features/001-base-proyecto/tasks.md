@@ -8,8 +8,8 @@
 - [x] Configurar Drizzle + cliente Postgres y migración inicial con PostGIS (`drizzle/0000_init.sql`).
 - [x] Configurar Prettier, ESLint, `tsc --noEmit`, Vitest y Playwright (9 tests unitarios, 6 E2E en escritorio y móvil).
 - [x] Crear workflow de CI en GitHub Actions (`.github/workflows/ci.yml`).
-- [ ] Crear el repositorio en GitHub y subir el código (pendiente del autor).
-- [ ] Crear el proyecto de Supabase, rellenar `.env.local` y ejecutar `pnpm db:migrate` (pendiente del autor).
+- [x] Crear el repositorio en GitHub y subir el código (`andersonvj03/noticias-websv`).
+- [x] Crear el proyecto de Supabase, rellenar `.env.local` y ejecutar `pnpm db:migrate` (PostGIS 3.3.7 en el esquema `extensions`). Falta copiar en `DATABASE_URL` la cadena del *Transaction pooler*.
 - [ ] Enlazar con Vercel, cargar variables de entorno y verificar previews por PR (pendiente del autor).
 - [x] Crear `.env.example` y revisar `.gitignore`.
 - [ ] Pasar Lighthouse móvil y anotar resultados en el PR.
