@@ -12,6 +12,6 @@
 - [x] Crear el proyecto de Supabase, rellenar `.env.local` y ejecutar `pnpm db:migrate` (PostGIS 3.3.7 en el esquema `extensions`). `DATABASE_URL` usa el *Transaction pooler* (us-east-1).
 - [x] Enlazar con Vercel, cargar variables de entorno y verificar previews por PR. _(Proyecto `aevj/noticias-websv` en https://noticias-websv.vercel.app; preview verificado en el PR #1.)_
 - [x] Crear `.env.example` y revisar `.gitignore`.
-- [ ] Pasar Lighthouse móvil y anotar resultados en el PR.
-- [ ] Validar contra los criterios de aceptación de `spec.md`.
-- [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
+- [x] Pasar Lighthouse móvil y anotar resultados. _(Rendimiento 100, Accesibilidad 100, Prácticas recomendadas 100, SEO 100 en https://noticias-websv.vercel.app.)_
+- [x] Validar contra los criterios de aceptación de `spec.md` (8/8 cumplidos).
+- [x] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.

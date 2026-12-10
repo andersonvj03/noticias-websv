@@ -4,20 +4,19 @@ Orden y estado de las features. Cada entrada apunta a su carpeta en `features/`.
 
 ## Hecho ✅
 
-_Aún nada. El proyecto arranca con la documentación SDD completa (2026-12-10)._
+- **[001 · Base del proyecto](../features/001-base-proyecto/spec.md)** — terminada el 2026-12-10. Next.js 16 + Tailwind v4 + Drizzle/Supabase (PostGIS), tokens visuales, CI en GitHub Actions y despliegue en Vercel (https://noticias-websv.vercel.app) con previews por PR. Lighthouse móvil 100/100/100/100.
 
 ## Siguiente 🔜
 
 Orden de implementación propuesto. Una sola feature "en curso" a la vez.
 
-1. **[001 · Base del proyecto](../features/001-base-proyecto/spec.md)** — 🚧 _en curso_ — repositorio Next.js + Tailwind v4 + Drizzle/Supabase, tokens visuales, CI y despliegue vacío funcionando.
-2. **[002 · Mapa interactivo de El Salvador](../features/002-mapa-el-salvador/spec.md)** — mapa MapLibre con departamentos, municipios y distritos, zoom y selección.
-3. **[003 · Modelo de datos y API de noticias](../features/003-modelo-datos-api/spec.md)** — tablas `sources`/`news` con PostGIS y endpoint `/api/news` con filtros.
-4. **[004 · Ingesta de noticias](../features/004-ingesta-noticias/spec.md)** — cron que recoge feeds de medios salvadoreños, normaliza y deduplica.
-5. **[005 · Geolocalización de noticias](../features/005-geolocalizacion/spec.md)** — gazetteer territorial y asignación de ubicación con confianza.
-6. **[006 · Noticias en tiempo real en el mapa](../features/006-tiempo-real-mapa/spec.md)** — puntos que aparecen con animación, agrupación y popups.
-7. **[007 · Feed lateral y última hora](../features/007-feed-ultima-hora/spec.md)** — lista sincronizada con el mapa y teletipo de última hora.
-8. **[008 · Filtros y línea de tiempo](../features/008-filtros-linea-tiempo/spec.md)** — filtrar por categoría, departamento y hora; reproducir el día.
+1. **[002 · Mapa interactivo de El Salvador](../features/002-mapa-el-salvador/spec.md)** — mapa MapLibre con departamentos, municipios y distritos, zoom y selección.
+2. **[003 · Modelo de datos y API de noticias](../features/003-modelo-datos-api/spec.md)** — tablas `sources`/`news` con PostGIS y endpoint `/api/news` con filtros.
+3. **[004 · Ingesta de noticias](../features/004-ingesta-noticias/spec.md)** — cron que recoge feeds de medios salvadoreños, normaliza y deduplica.
+4. **[005 · Geolocalización de noticias](../features/005-geolocalizacion/spec.md)** — gazetteer territorial y asignación de ubicación con confianza.
+5. **[006 · Noticias en tiempo real en el mapa](../features/006-tiempo-real-mapa/spec.md)** — puntos que aparecen con animación, agrupación y popups.
+6. **[007 · Feed lateral y última hora](../features/007-feed-ultima-hora/spec.md)** — lista sincronizada con el mapa y teletipo de última hora.
+7. **[008 · Filtros y línea de tiempo](../features/008-filtros-linea-tiempo/spec.md)** — filtrar por categoría, departamento y hora; reproducir el día.
 
 **Hito MVP:** 001–007 desplegadas en producción con al menos 6 fuentes activas.
 
