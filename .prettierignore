@@ -6,3 +6,7 @@ playwright-report
 test-results
 spec
 *.md
+
+# Geo data: raw files keep their published checksums; public/geo is generated (pnpm geo:build)
+data/geo/raw
+public/geo
