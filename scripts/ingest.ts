@@ -1,4 +1,38 @@
-// Ejecuta una ingesta manual de los feeds — spec/features/004-ingesta-noticias/plan.md
-import { pending } from "./_pending";
+// Runs one ingestion locally against the database in .env.local — spec/features/004-ingesta-noticias/plan.md
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import * as schema from "../src/db/schema";
+import { runIngest } from "../src/ingest/run";
+import { getServerEnv } from "../src/lib/env";
 
-pending("pnpm ingest", "004 · Ingesta de noticias");
+async function main() {
+  const env = getServerEnv();
+  const client = postgres(env.DATABASE_URL, { prepare: false, max: 4 });
+  try {
+    const report = await runIngest({ db: drizzle(client, { schema }) });
+    console.table(
+      report.sources.map((s) => ({
+        medio: s.name,
+        estado: s.status,
+        items: s.items,
+        nuevas: s.inserted,
+        duplicadas: s.duplicates,
+        descartadas: s.skipped,
+        ms: s.durationMs,
+        error: s.error ?? "",
+      })),
+    );
+    const { inserted, duplicates, errors } = report.totals;
+    console.log(
+      `✓ Ingesta en ${(report.durationMs / 1000).toFixed(1)} s — ${inserted} nuevas, ${duplicates} duplicadas, ${errors} fuentes con error`,
+    );
+    if (errors === report.sources.length) process.exitCode = 1;
+  } finally {
+    await client.end();
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error("✗ ingest —", error instanceof Error ? error.message : error);
+  process.exit(1);
+});

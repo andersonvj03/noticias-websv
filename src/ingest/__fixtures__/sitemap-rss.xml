@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic "sitemap RSS": titles and links only, no description or date. -->
+<rss version="2.0">
+  <channel>
+    <title>Sitemap ficticio</title>
+    <item>
+      <title><![CDATA[Lluvias por onda tropical afectarán la zona costera]]></title>
+      <link>https://otro.example/noticias/lluvias-onda-tropical/</link>
+    </item>
+  </channel>
+</rss>

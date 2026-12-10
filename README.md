@@ -43,6 +43,16 @@ No hay Postgres local: el desarrollo usa un proyecto de Supabase (gratuito) con 
 
 El contrato de `GET /api/news` está en [`docs/api.md`](docs/api.md).
 
+## Ingesta de noticias
+
+Las noticias vienen de los RSS públicos de los medios de [`data/sources.json`](data/sources.json). Las reglas de categoría están en [`data/categories.json`](data/categories.json).
+
+- `pnpm ingest` ejecuta una ingesta en local contra la base de `.env.local` y muestra un resumen por medio.
+- En producción, `pg_cron` en Supabase llama a `/api/ingest` cada 5 minutos con `Authorization: Bearer <CRON_SECRET>`. El plan Hobby de Vercel solo permite crons diarios, por eso la programación vive en Supabase.
+- `pnpm ingest:schedule` crea o actualiza esa tarea y guarda la URL y el secreto en Supabase Vault.
+- `pnpm ingest:schedule --status` muestra las últimas ejecuciones.
+- `pnpm ingest:schedule --remove` borra la tarea.
+
 ## Datos geográficos
 
 Los límites de departamentos, municipios y distritos (división territorial de 2024) vienen del COD-AB de OCHA publicado en HDX. Los originales están en `data/geo/raw/`, y `pnpm geo:build` genera a partir de ellos los GeoJSON simplificados de `public/geo/`. La fuente, la licencia y sus limitaciones están en [`data/geo/LICENSE.md`](data/geo/LICENSE.md).

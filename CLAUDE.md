@@ -6,7 +6,7 @@ Sitio web de noticias en tiempo real sobre un mapa interactivo de El Salvador: c
 - Framework / runtime: Next.js 16 (App Router, React Server Components) + Tailwind CSS v4 (tokens con `@theme`)
 - Mapa: MapLibre GL JS con GeoJSON propio de El Salvador (sin teselas ni tokens de proveedor)
 - Base de datos: PostgreSQL + PostGIS en Supabase, con Drizzle ORM; tiempo real con Supabase Realtime
-- Ingesta: cron cada 5 min (Vercel Cron) que lee feeds RSS de medios salvadoreños; IA opcional con Claude Haiku 5.5 para geolocalizar
+- Ingesta: cada 5 min (`pg_cron` en Supabase → `/api/ingest`) lee feeds RSS de medios salvadoreños; IA opcional con Claude Haiku 5.5 para geolocalizar
 - Tests: Vitest (unitarios/integración) + Playwright (E2E)
 
 ## Comandos
