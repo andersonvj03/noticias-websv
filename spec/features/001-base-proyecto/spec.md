@@ -19,7 +19,7 @@ Todas las demás features dependen de tener el stack, los tokens visuales y el d
 - [x] Drizzle conecta con Supabase y `pnpm db:migrate` aplica una migración inicial (extensión PostGIS habilitada).
 - [x] El sitio está desplegado en Vercel y cada PR genera un preview.
 - [x] Existe `.env.example` con todas las variables necesarias y `.env*` está en `.gitignore`.
-- [ ] Lighthouse (móvil) en la página base: Performance ≥ 90, Accesibilidad ≥ 95.
+- [x] Lighthouse (móvil) en la página base: Performance ≥ 90, Accesibilidad ≥ 95. _(PageSpeed Insights móvil sobre producción: 100 / 100 / 100 / 100; FCP y LCP 0,9 s.)_
 
 ## Fuera de alcance
 
