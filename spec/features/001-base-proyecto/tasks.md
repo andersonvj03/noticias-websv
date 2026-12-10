@@ -9,8 +9,8 @@
 - [x] Configurar Prettier, ESLint, `tsc --noEmit`, Vitest y Playwright (9 tests unitarios, 6 E2E en escritorio y móvil).
 - [x] Crear workflow de CI en GitHub Actions (`.github/workflows/ci.yml`).
 - [x] Crear el repositorio en GitHub y subir el código (`andersonvj03/noticias-websv`).
-- [x] Crear el proyecto de Supabase, rellenar `.env.local` y ejecutar `pnpm db:migrate` (PostGIS 3.3.7 en el esquema `extensions`). Falta copiar en `DATABASE_URL` la cadena del *Transaction pooler*.
-- [ ] Enlazar con Vercel, cargar variables de entorno y verificar previews por PR (pendiente del autor).
+- [x] Crear el proyecto de Supabase, rellenar `.env.local` y ejecutar `pnpm db:migrate` (PostGIS 3.3.7 en el esquema `extensions`). `DATABASE_URL` usa el *Transaction pooler* (us-east-1).
+- [ ] Enlazar con Vercel, cargar variables de entorno y verificar previews por PR. _(Proyecto `aevj/noticias-websv` desplegado en https://noticias-websv.vercel.app con sus variables; repo de GitHub conectado; previews por PR en verificación.)_
 - [x] Crear `.env.example` y revisar `.gitignore`.
 - [ ] Pasar Lighthouse móvil y anotar resultados en el PR.
 - [ ] Validar contra los criterios de aceptación de `spec.md`.
