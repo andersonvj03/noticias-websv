@@ -1,6 +1,6 @@
 # 004 · Ingesta de noticias
 
-**Estado:** implementada (pendiente de revisión)
+**Estado:** hecha
 
 ## Qué hace
 
