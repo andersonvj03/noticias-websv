@@ -37,6 +37,12 @@ La primera vez que ejecutes los E2E: `pnpm exec playwright install chromium`.
 
 No hay Postgres local: el desarrollo usa un proyecto de Supabase (gratuito) con PostGIS. Rellena `.env.local` y ejecuta `pnpm db:migrate`.
 
+- `pnpm db:seed` inserta noticias de prueba `[DEMO]` de medios ficticios.
+- `pnpm db:seed --clear` las borra.
+- Los tests de integración de la base (`*.integration.test.ts`) corren con `pnpm test` cuando existe `DATABASE_URL`. Se ejecutan dentro de una transacción que se deshace, así que no dejan datos.
+
+El contrato de `GET /api/news` está en [`docs/api.md`](docs/api.md).
+
 ## Datos geográficos
 
 Los límites de departamentos, municipios y distritos (división territorial de 2024) vienen del COD-AB de OCHA publicado en HDX. Los originales están en `data/geo/raw/`, y `pnpm geo:build` genera a partir de ellos los GeoJSON simplificados de `public/geo/`. La fuente, la licencia y sus limitaciones están en [`data/geo/LICENSE.md`](data/geo/LICENSE.md).

@@ -8,6 +8,27 @@
       "when": 1796925622966,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796943128169,
+      "tag": "0001_sources_news",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796943138566,
+      "tag": "0002_realtime_news",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796943403041,
+      "tag": "0003_public_read_grants",
+      "breakpoints": true
     }
   ]
 }
