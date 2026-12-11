@@ -14,6 +14,10 @@ export const NEWS_LIMITS = {
 
 export type NewsFormat = keyof typeof NEWS_LIMITS;
 
+/** `map`: located news only; `national`: news without a location (feed tabs, feature 007). */
+export const NEWS_SCOPES = ["all", "map", "national"] as const;
+export type NewsScope = (typeof NEWS_SCOPES)[number];
+
 export interface NewsQuery {
   format: NewsFormat;
   since: Date;
@@ -21,6 +25,7 @@ export interface NewsQuery {
   categories: CategorySlug[];
   /** Department code from the 2024 division, e.g. `SLV.006`. */
   department: string | null;
+  scope: NewsScope;
   limit: number;
   cursor: NewsCursor | null;
 }
@@ -47,6 +52,7 @@ const schema = z.object({
     .string()
     .regex(/^SLV\.0(0[1-9]|1[0-4])$/, "department debe ser un código entre SLV.001 y SLV.014")
     .optional(),
+  scope: z.enum(NEWS_SCOPES, { error: "scope debe ser all, map o national" }).default("all"),
   limit: z
     .string()
     .regex(/^\d+$/, "limit debe ser un número entero positivo")
@@ -72,6 +78,7 @@ export function parseNewsQuery(params: URLSearchParams, now: Date = new Date()):
     until: first(params, "until"),
     category,
     department: first(params, "department"),
+    scope: first(params, "scope"),
     limit: first(params, "limit"),
     cursor: first(params, "cursor"),
   });
@@ -80,6 +87,8 @@ export function parseNewsQuery(params: URLSearchParams, now: Date = new Date()):
   }
 
   const { format, department } = parsed.data;
+  // GeoJSON only carries located news, so its scope is always `map`.
+  const scope = format === "geojson" ? "map" : parsed.data.scope;
   const until = parsed.data.until ?? now;
   const since = parsed.data.since ?? new Date(until.getTime() - DAY_MS);
   if (since >= until) return { ok: false, error: "since debe ser anterior a until" };
@@ -108,6 +117,7 @@ export function parseNewsQuery(params: URLSearchParams, now: Date = new Date()):
       until,
       categories: [...new Set(parsed.data.category)],
       department: department ?? null,
+      scope,
       limit,
       cursor,
     },

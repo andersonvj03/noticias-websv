@@ -81,7 +81,13 @@ test.describe("Noticias en el mapa (spec 006)", () => {
 
     // The point is drawn in WebGL: find it by its category color on a screenshot.
     const box = (await map.boundingBox())!;
-    const spot = await findColor(page, await map.screenshot({ scale: "css" }), [0xe5, 0x48, 0x4d]);
+    // Only the part of the map above the department list (and the phone's bottom sheet).
+    const clip = { x: box.x, y: box.y, width: box.width, height: box.height * 0.6 };
+    const spot = await findColor(
+      page,
+      await page.screenshot({ clip, scale: "css" }),
+      [0xe5, 0x48, 0x4d],
+    );
     expect(spot, "punto rojo (seguridad) en el mapa").not.toBeNull();
     await page.mouse.click(box.x + spot!.x, box.y + spot!.y);
     const popup = page.locator(".news-popup");

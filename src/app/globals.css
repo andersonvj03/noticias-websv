@@ -159,3 +159,13 @@
   font-size: 1.1rem;
   padding: 0 0.4rem;
 }
+
+/* "Última hora" marquee: two identical copies side by side, moved by half — feature 007 */
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

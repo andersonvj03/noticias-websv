@@ -5,7 +5,7 @@ import type { MapNewsProperties } from "./news-data";
 const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c.label]));
 
 /** Card shown when a news point is opened: headline, outlet, category, local time, link. */
-export function NewsCard({ news, now }: { news: MapNewsProperties; now: number }) {
+export function NewsPopup({ news, now }: { news: MapNewsProperties; now: number }) {
   return (
     <article className="flex w-64 flex-col gap-2 text-fg" aria-label={news.title}>
       <p className="flex items-center gap-1.5 font-mono text-[0.62rem] tracking-widest text-muted uppercase">

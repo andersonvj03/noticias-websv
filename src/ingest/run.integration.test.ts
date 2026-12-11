@@ -47,7 +47,8 @@ const catalog = [
   },
 ];
 
-describe.skipIf(!db)("ingesta contra la base de datos", () => {
+// Two full runs against the remote Supabase database: well above Vitest's 5 s default.
+describe.skipIf(!db)("ingesta contra la base de datos", { timeout: 20_000 }, () => {
   it("dos ejecuciones seguidas no duplican filas y la segunda las cuenta como duplicadas", async () => {
     try {
       await db!.transaction(async (tx) => {

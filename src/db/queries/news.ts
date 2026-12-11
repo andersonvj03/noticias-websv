@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, gte, inArray, isNotNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, sql, type SQL } from "drizzle-orm";
 import { encodeCursor } from "@/lib/news-cursor";
 import type { NewsQuery } from "@/lib/validation/news-query";
 import type { NewsFeatureCollection, NewsItem, NewsPage } from "@/types/news";
@@ -8,10 +8,14 @@ import type { Queryable } from "../types";
 import { news, sources } from "../schema";
 
 /** `since` is inclusive and `until` exclusive, so consecutive ranges never overlap. */
-function filters(query: Pick<NewsQuery, "since" | "until" | "categories" | "department">) {
+function filters(
+  query: Pick<NewsQuery, "since" | "until" | "categories" | "department" | "scope">,
+) {
   const conditions: SQL[] = [gte(news.publishedAt, query.since), lt(news.publishedAt, query.until)];
   if (query.categories.length > 0) conditions.push(inArray(news.category, query.categories));
   if (query.department) conditions.push(eq(news.departmentCode, query.department));
+  if (query.scope === "map") conditions.push(isNotNull(news.geom));
+  if (query.scope === "national") conditions.push(isNull(news.geom));
   return conditions;
 }
 
