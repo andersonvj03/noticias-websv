@@ -1,4 +1,4 @@
-import { mockNews } from "./news-fixtures";
+import { chooseDepartment, mockNews, openFilters } from "./news-fixtures";
 import { expect, test, type Page } from "@playwright/test";
 
 const zoomOf = async (page: Page) =>
@@ -16,16 +16,20 @@ async function openMap(page: Page) {
 test.beforeEach(({ page }) => mockNews(page, { count: 0 }));
 
 test.describe("Mapa de El Salvador", () => {
-  test("dibuja el mapa sin errores y lista los 14 departamentos", async ({ page }) => {
+  test("dibuja el mapa sin errores y ofrece los 14 departamentos", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
     });
 
     await openMap(page);
-    const list = page.getByRole("navigation", { name: "Departamentos" });
-    await expect(list.getByRole("button")).toHaveCount(14);
-    await expect(page.getByText("Todo el país", { exact: true })).toBeVisible();
+    await openFilters(page);
+    await page.getByRole("combobox", { name: "Departamento" }).click();
+    // "Todo el país" plus the 14 departments.
+    await expect(
+      page.getByRole("listbox", { name: "Departamentos" }).getByRole("option"),
+    ).toHaveCount(15);
+    await expect(page.getByTestId("selected-area")).toHaveText("Todo el país");
     expect(errors).toEqual([]);
   });
 
@@ -36,13 +40,10 @@ test.describe("Mapa de El Salvador", () => {
     const initialZoom = await zoomOf(page);
 
     const municipalities = page.waitForRequest((r) => r.url().endsWith("/geo/municipios.json"));
-    const button = page
-      .getByRole("navigation", { name: "Departamentos" })
-      .getByRole("button", { name: "San Salvador" });
-    await button.click();
+    await chooseDepartment(page, "San Salvador");
 
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Seleccionado:")).toBeAttached();
+    const combo = page.getByRole("combobox", { name: "Departamento" });
+    await expect(combo).toHaveValue("San Salvador");
     await expect(page.getByTestId("selected-area")).toContainText("San Salvador");
     await expect.poll(() => zoomOf(page), { timeout: 10_000 }).toBeGreaterThan(initialZoom + 1);
     // San Salvador is small: the zoom crosses level 9, so municipios load on demand.
@@ -51,18 +52,24 @@ test.describe("Mapa de El Salvador", () => {
     await page.getByRole("button", { name: "Ver todo el país" }).click();
     await expect(page.getByTestId("selected-area")).toContainText("Todo el país");
     await expect.poll(() => zoomOf(page), { timeout: 10_000 }).toBeCloseTo(initialZoom, 0);
-    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await expect(combo).toHaveValue("");
   });
 
-  test("la lista de departamentos funciona con el teclado", async ({ page }) => {
+  test("el selector de departamento funciona con el teclado (patrón combobox)", async ({
+    page,
+  }) => {
     await openMap(page);
-    const button = page
-      .getByRole("navigation", { name: "Departamentos" })
-      .getByRole("button", { name: "La Unión" });
-    await button.focus();
+    await openFilters(page);
+    const combo = page.getByRole("combobox", { name: "Departamento" });
+    await combo.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(combo).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.type("la u");
+    await expect(page.getByRole("option")).toHaveText(["Todo el país", /La Unión/]);
+    await expect(combo).toHaveAttribute("aria-activedescendant", /SLV\.007/);
     await page.keyboard.press("Enter");
-    await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("selected-area")).toContainText("La Unión");
+    await expect(combo).toHaveAttribute("aria-expanded", "false");
   });
 
   test("a 360 px el mapa ocupa la pantalla sin scroll horizontal", async ({ page }) => {
@@ -70,7 +77,8 @@ test.describe("Mapa de El Salvador", () => {
     const map = await openMap(page);
     const box = await map.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(350);
-    expect(box?.height).toBeGreaterThan(400);
+    // Filters above, timeline and the peeking feed below: the map keeps most of the screen.
+    expect(box?.height).toBeGreaterThan(300);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );

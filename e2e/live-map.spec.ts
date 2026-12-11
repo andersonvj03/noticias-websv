@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
-import { mockNews } from "./news-fixtures";
+import { mockNews, openFilters } from "./news-fixtures";
 
 /** Middle of the country (Cuscatlán): on land and away from the department list. */
 const CENTER: [number, number] = [-88.95, 13.85];
@@ -62,16 +62,17 @@ test.describe("Noticias en el mapa (spec 006)", () => {
     await expect
       .poll(async () => Number(await map.getAttribute("data-zoom")), { timeout: 5_000 })
       .toBeGreaterThan(before);
-    await expect(page.getByText("Todo el país", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("selected-area")).toHaveText("Todo el país");
   });
 
-  test("cada departamento muestra su contador del día en la lista", async ({ page }) => {
+  test("cada departamento muestra su contador del día en el selector", async ({ page }) => {
     await mockNews(page, { count: 12 });
     await openMap(page);
-    const sanSalvador = page
-      .getByRole("navigation", { name: "Departamentos" })
-      .getByRole("button", { name: /San Salvador/ });
-    await expect(sanSalvador).toHaveAccessibleName("San Salvador 12 noticias hoy");
+    await openFilters(page);
+    await page.getByRole("combobox", { name: "Departamento" }).click();
+    await expect(page.getByRole("option", { name: /^San Salvador/ })).toHaveAccessibleName(
+      "San Salvador 12 noticias",
+    );
   });
 
   test("al tocar un punto abre la tarjeta con el enlace al medio", async ({ page }) => {

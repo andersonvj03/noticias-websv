@@ -142,3 +142,20 @@ export async function reloadFeedFromMock(page: Page) {
   await page.getByRole("tab", { name: "Nacional" }).click();
   await page.getByRole("tab", { name: "En el mapa" }).click();
 }
+
+/** On phones the filters fold into a "Filtros" button: open them first. */
+export async function openFilters(page: Page) {
+  const toggle = page.getByRole("button", { name: /^Filtros/ });
+  if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) !== "true") {
+    await toggle.click();
+  }
+}
+
+/** Picks a department in the combobox, by keyboard (type, Enter). */
+export async function chooseDepartment(page: Page, name: string) {
+  await openFilters(page);
+  const combo = page.getByRole("combobox", { name: "Departamento" });
+  await combo.click();
+  await combo.fill(name);
+  await combo.press("Enter");
+}

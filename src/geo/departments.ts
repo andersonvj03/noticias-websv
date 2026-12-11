@@ -1,5 +1,5 @@
 import "server-only";
-import type { DepartmentOption } from "@/components/map/DepartmentList";
+import type { DepartmentOption } from "@/components/filters/filter-actions";
 import type { AreaCollection } from "@/types/geo";
 import departamentos from "../../public/geo/departamentos.json";
 

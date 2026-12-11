@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
-import { mockNews, reloadFeedFromMock } from "./news-fixtures";
+import { chooseDepartment, mockNews, reloadFeedFromMock } from "./news-fixtures";
 
 type Snap = "peek" | "half" | "full";
 
@@ -78,17 +78,13 @@ test.describe("Feed lateral (spec 007)", () => {
     await openPage(page);
 
     await setSheet(page, "peek");
-    await page
-      .getByRole("navigation", { name: "Departamentos" })
-      .getByRole("button", { name: /^Ahuachapán/ })
-      // Keyboard: in development the Next.js badge covers the bottom-left corner.
-      .press("Enter");
+    await chooseDepartment(page, "Ahuachapán");
     await setSheet(page, "half");
-    await expect(page.getByText("No hay noticias ubicadas en Ahuachapán")).toBeVisible();
+    await expect(page.getByText("Ninguna noticia coincide con estos filtros.")).toBeVisible();
 
     await page.getByRole("button", { name: /Ahuachapán.*quitar el filtro/ }).click();
     await expect(feedCards(page)).toHaveCount(4);
-    await expect(page.getByText("Todo el país", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("selected-area")).toHaveText("Todo el país");
   });
 
   test("el teletipo muestra las noticias de los últimos 30 min y se oculta si no hay", async ({

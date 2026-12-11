@@ -1,6 +1,6 @@
 # 008 · Filtros y línea de tiempo
 
-**Estado:** propuesta
+**Estado:** implementada (pendiente de revisión)
 
 ## Qué hace
 

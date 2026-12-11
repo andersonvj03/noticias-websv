@@ -9,8 +9,12 @@ import { CATEGORIES, categoryColorVar } from "@/lib/categories";
  * Side panel with the live feed (feature 007); a bottom sheet on phones.
  * The first page streams from the server; the legend sits below the list.
  */
-export function FeedSlot() {
-  const departmentNames = Object.fromEntries(getDepartmentOptions().map((d) => [d.code, d.name]));
+export function FeedSlot({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const departments = getDepartmentOptions();
   return (
     <MobileSheet labelledBy="feed-title">
       <div className="flex items-baseline justify-between border-b border-line px-4 py-3 md:px-6">
@@ -21,7 +25,7 @@ export function FeedSlot() {
       </div>
 
       <Suspense fallback={<FeedSkeleton />}>
-        <FirstFeedPage departmentNames={departmentNames} />
+        <FirstFeedPage searchParams={searchParams} departments={departments} />
       </Suspense>
 
       <footer className="border-t border-line px-4 py-3 md:px-6">
