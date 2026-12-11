@@ -11,12 +11,13 @@ Orden y estado de las features. Cada entrada apunta a su carpeta en `features/`.
 - **[005 · Geolocalización de noticias](../features/005-geolocalizacion/spec.md)** — terminada el 2026-12-10. Gazetteer de 262 distritos con variantes, lugares de interés y stoplist; reglas con confianza ≥ 0,6 (ante la duda, `nacional`) integradas en la ingesta, respaldo opcional con Claude Haiku 5.5 y evaluación con 169 titulares reales etiquetados (`pnpm geo:eval`).
 - **[006 · Noticias en tiempo real en el mapa](../features/006-tiempo-real-mapa/spec.md)** — terminada el 2026-12-11. Noticias de las últimas 24 h como puntos por categoría (halo «nuevo» y atenuadas tras 6 h), agrupadas en burbujas, con pulso al llegar por Supabase Realtime (sondeo de respaldo cada 60 s), tarjeta con enlace al medio y contadores en vivo por departamento.
 - **[007 · Feed lateral y última hora](../features/007-feed-ultima-hora/spec.md)** — terminada el 2026-12-11. Feed del día sincronizado con el mapa (resaltado, «Ver en el mapa», filtro por departamento), pestañas «En el mapa» / «Nacional», banner de noticias nuevas, teletipo de los últimos 30 min, panel deslizable en móvil y anuncios para lectores de pantalla. Pendiente: revisión con lector de pantalla (ver `tasks.md`).
+- **[008 · Filtros y línea de tiempo](../features/008-filtros-linea-tiempo/spec.md)** — terminada el 2026-12-11. Filtros por categoría, departamento (combobox accesible) y franja horaria compartibles en la URL (`?cat=…&dep=SM&desde=…&hasta=…`), histograma de 24 h con selección por arrastre o teclado y «Reproducir el día» con cola de noticias en vivo. Filtrar 500 noticias tarda ~18 ms.
 
 ## Siguiente 🔜
 
 Orden de implementación propuesto. Una sola feature "en curso" a la vez.
 
-1. **[008 · Filtros y línea de tiempo](../features/008-filtros-linea-tiempo/spec.md)** — filtrar por categoría, departamento y hora; reproducir el día.
+Todas las features planificadas están hechas. Las siguientes saldrán del backlog.
 
 **Hito MVP:** 001–007 desplegadas en producción con al menos 6 fuentes activas. ✅ Alcanzado el 2026-12-11 (8 fuentes activas).
 

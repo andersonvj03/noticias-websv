@@ -1,6 +1,6 @@
 # 008 · Filtros y línea de tiempo
 
-**Estado:** implementada (pendiente de revisión)
+**Estado:** hecha
 
 ## Qué hace
 
@@ -12,13 +12,13 @@ Con decenas o cientos de noticias diarias, el mapa se satura. Los filtros permit
 
 ## Criterios de aceptación
 
-- [ ] Chips de categoría con su color; se pueden activar varias; "Todas" las restablece.
-- [ ] Selector de departamento (combobox accesible) sincronizado con la selección en el mapa.
-- [ ] Histograma de 24 barras (una por hora, hora de El Salvador) con rango seleccionable arrastrando o con teclado.
-- [ ] Mapa, contadores y feed reflejan los filtros en < 200 ms con 500 noticias.
-- [ ] Los filtros se reflejan en la URL (`?cat=clima,transito&dep=SM&desde=14&hasta=18`) y al abrir esa URL se restauran.
-- [ ] "Reproducir el día" muestra las noticias hora a hora en ~20 s, con pausa y velocidad ×1/×2; mientras se reproduce, las noticias en vivo se acumulan y se muestran al terminar.
-- [ ] Si un filtro deja 0 resultados se muestra un estado vacío con botón "Quitar filtros".
+- [x] Chips de categoría con su color; se pueden activar varias; "Todas" las restablece.
+- [x] Selector de departamento (combobox accesible) sincronizado con la selección en el mapa.
+- [x] Histograma de 24 barras (una por hora, hora de El Salvador) con rango seleccionable arrastrando o con teclado.
+- [x] Mapa, contadores y feed reflejan los filtros en < 200 ms con 500 noticias.
+- [x] Los filtros se reflejan en la URL (`?cat=clima,transito&dep=SM&desde=14&hasta=18`) y al abrir esa URL se restauran.
+- [x] "Reproducir el día" muestra las noticias hora a hora en ~20 s, con pausa y velocidad ×1/×2; mientras se reproduce, las noticias en vivo se acumulan y se muestran al terminar.
+- [x] Si un filtro deja 0 resultados se muestra un estado vacío con botón "Quitar filtros".
 
 ## Fuera de alcance
 
