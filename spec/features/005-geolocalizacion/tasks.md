@@ -10,9 +10,9 @@
 - [x] Implementar `ai-fallback` con zod, timeout, caché y tope diario (detrás de `AI_GEOLOCATION_ENABLED`).
 - [x] Tests unitarios de casos ambiguos (San Miguel, La Unión, Santa Ana, equipos de fútbol, instituciones).
 - [x] Validar contra los criterios de aceptación de `spec.md`.
-- [ ] Ejecutar `pnpm geo:backfill` en producción después del merge.
+- [x] Ejecutar `pnpm geo:backfill` en producción después del merge.
 - [ ] Etiquetar un conjunto de control con noticias nuevas (no vistas al ajustar las reglas) y medirlo con `pnpm geo:eval`.
-- [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
+- [x] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
 
 ## Mantenimiento (checklist recurrente)
 
