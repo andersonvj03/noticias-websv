@@ -17,11 +17,17 @@ import {
   NEWS_SOURCE,
   PULSE_SOURCE,
 } from "./news-layers";
+import { useMapStore } from "./map-store";
 import { useNewsStore } from "./news-store";
 import type { MapColors } from "./style";
+import { isVisible, visibleContext, visibleNews } from "./visible";
 
-/** Ingestion inserts in bursts: redraw at most twice per second (spec 006). */
+/** Ingestion inserts in bursts: redraw at most twice per second (spec 006)… */
 const SET_DATA_THROTTLE_MS = 500;
+/** …but faster while replaying the day, so news appear smoothly (feature 008). */
+const PLAYBACK_THROTTLE_MS = 120;
+
+const selectedDepartment = () => useMapStore.getState().selectedArea?.code.slice(0, 7) ?? null;
 
 type PaintProperty = Parameters<MapLibreMap["setPaintProperty"]>[1];
 type PaintValue = Parameters<MapLibreMap["setPaintProperty"]>[2];
@@ -51,8 +57,9 @@ export function attachNews(map: MapLibreMap, container: HTMLElement, colors: Map
 
   function draw() {
     lastDraw = Date.now();
-    const { items, now } = useNewsStore.getState();
-    const data = toMapData(items.values(), now);
+    const state = useNewsStore.getState();
+    const visible = visibleNews(state.items.values(), visibleContext(state, selectedDepartment()));
+    const data = toMapData(visible, state.now);
     void newsSource()?.setData(data);
     container.dataset.newsCount = String(data.features.length);
     startPulse();
@@ -60,7 +67,16 @@ export function attachNews(map: MapLibreMap, container: HTMLElement, colors: Map
 
   function scheduleDraw() {
     if (throttle) return;
-    const wait = Math.max(0, SET_DATA_THROTTLE_MS - (Date.now() - lastDraw));
+    const throttleMs =
+      useNewsStore.getState().playback.status === "playing"
+        ? PLAYBACK_THROTTLE_MS
+        : SET_DATA_THROTTLE_MS;
+    const wait = Math.max(0, throttleMs - (Date.now() - lastDraw));
+    // Nothing drawn recently: draw now (a filter click must show within 200 ms, spec 008).
+    if (wait === 0) {
+      draw();
+      return;
+    }
     throttle = setTimeout(() => {
       throttle = undefined;
       if (!disposed) draw();
@@ -74,10 +90,19 @@ export function attachNews(map: MapLibreMap, container: HTMLElement, colors: Map
 
   function animatePulse() {
     frame = 0;
-    const { items, arrivals } = useNewsStore.getState();
+    const state = useNewsStore.getState();
+    const { items, arrivals } = state;
     const now = Date.now();
     const reduced = prefersReducedMotion();
-    const data = pulseData(items, arrivals, now);
+    // Only news that pass the filters pulse.
+    const ctx = visibleContext(state, selectedDepartment());
+    const shown = new Map(
+      [...arrivals].filter(([id]) => {
+        const f = items.get(id);
+        return f !== undefined && isVisible(f, ctx);
+      }),
+    );
+    const data = pulseData(items, shown, now);
     if (reduced) {
       // No motion: a fixed ring for the same time instead of the expanding one.
       for (const f of data.features) f.properties.t = 0.35;
@@ -215,9 +240,27 @@ export function attachNews(map: MapLibreMap, container: HTMLElement, colors: Map
   }
 
   // --- Wiring ---------------------------------------------------------------------------
+  /** A reader's own action (filters, department): redraw now, not after the throttle. */
+  function drawNow() {
+    clearTimeout(throttle);
+    throttle = undefined;
+    draw();
+  }
+
+  const unsubscribeArea = useMapStore.subscribe((state, prev) => {
+    if (state.selectedArea?.code.slice(0, 7) !== prev.selectedArea?.code.slice(0, 7)) {
+      drawNow();
+    }
+  });
   const unsubscribe = useNewsStore.subscribe((state, prev) => {
-    if (state.items !== prev.items || state.now !== prev.now) scheduleDraw();
-    else if (state.arrivals !== prev.arrivals) startPulse();
+    if (state.filters !== prev.filters) drawNow();
+    else if (
+      state.items !== prev.items ||
+      state.now !== prev.now ||
+      state.playback.clock !== prev.playback.clock
+    ) {
+      scheduleDraw();
+    } else if (state.arrivals !== prev.arrivals) startPulse();
     if (state.highlightId !== prev.highlightId) highlight(state.highlightId);
     if (state.focusRequest && state.focusRequest !== prev.focusRequest) {
       focusOn(state.focusRequest.id);
@@ -251,6 +294,7 @@ export function attachNews(map: MapLibreMap, container: HTMLElement, colors: Map
     dispose() {
       disposed = true;
       unsubscribe();
+      unsubscribeArea();
       clearTimeout(throttle);
       cancelAnimationFrame(frame);
       closePopup();

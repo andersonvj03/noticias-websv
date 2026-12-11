@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { NewsItem } from "@/types/news";
-import { feedKey, useNewsStore } from "./news-store";
+import { feedKey, useNewsStore, type FeedQuery } from "./news-store";
+
+const q = (tab: FeedQuery["tab"], department: string | null = null): FeedQuery => ({
+  tab,
+  department,
+  categories: [],
+  hours: null,
+});
 
 const NOW = Date.parse("2026-12-11T18:00:00Z");
 const minutesAgo = (m: number) => new Date(NOW - m * 60_000).toISOString();
@@ -49,16 +56,16 @@ beforeEach(() => {
     highlightId: null,
     focusRequest: null,
   });
-  store().feedReset("national", null); // force a fresh state
-  store().feedReset("map", null);
+  store().feedReset(q("national")); // force a fresh state
+  store().feedReset(q("map"));
 });
 
 describe("feed", () => {
   it("appends pages without duplicates and drops answers for an old query", () => {
-    const key = feedKey("map", null);
+    const key = feedKey(q("map"));
     store().feedAppend(key, { items: [item("a", 1), item("b", 2)], nextCursor: "c1" });
     store().feedAppend(key, { items: [item("b", 2), item("c", 3)], nextCursor: null });
-    store().feedAppend(feedKey("national", null), { items: [item("x", 1)], nextCursor: null });
+    store().feedAppend(feedKey(q("national")), { items: [item("x", 1)], nextCursor: null });
     expect(ids(store().feed.items)).toEqual(["a", "b", "c"]);
     expect(store().feed.done).toBe(true);
   });
@@ -82,7 +89,7 @@ describe("feed", () => {
   });
 
   it("only takes live news of the current tab and department", () => {
-    store().feedReset("map", "SLV.009");
+    store().feedReset(q("map", "SLV.009"));
     store().addLive(item("other-dep", 0), NOW);
     store().addLive(item("national", 0, false), NOW);
     store().addLive(item("here", 0, true, "SLV.009"), NOW);

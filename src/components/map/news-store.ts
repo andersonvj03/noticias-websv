@@ -1,4 +1,7 @@
 import { create } from "zustand";
+import type { CategorySlug } from "@/lib/categories";
+import { svHour } from "@/lib/filters/hours";
+import { NO_FILTERS, type Filters } from "@/lib/filters/schema";
 import { itemToFeature } from "@/lib/realtime/news-row";
 import type { NewsFeature, NewsFeatureCollection, NewsItem, NewsPage } from "@/types/news";
 import { inWindow, NEW_MS, PULSE_MS, PULSE_STAGGER_MS } from "./news-data";
@@ -10,6 +13,9 @@ export interface FeedState {
   tab: FeedTab;
   /** Department filter (SLV.0xx) from the selected area, or `null`. */
   department: string | null;
+  /** Category and hour filters (feature 008) the list was loaded with. */
+  categories: CategorySlug[];
+  hours: Filters["hours"];
   /** Identifies the query the list belongs to; responses for an older query are dropped. */
   key: string;
   /** Newest first, without duplicates. */
@@ -25,19 +31,54 @@ export interface FeedState {
   seeded: boolean;
 }
 
-export const feedKey = (tab: FeedTab, department: string | null) => `${tab}|${department ?? ""}`;
+export interface FeedQuery {
+  tab: FeedTab;
+  department: string | null;
+  categories: CategorySlug[];
+  hours: Filters["hours"];
+}
 
-/** Whether a news item belongs in the current feed tab and department. */
-export function matchesFeed(item: NewsItem, feed: Pick<FeedState, "tab" | "department">) {
+/** Identifies a feed query by its filters (hours, not instants: stable while time passes). */
+export const feedKey = (q: FeedQuery) =>
+  [
+    q.tab,
+    q.department ?? "",
+    q.categories.join(","),
+    q.hours ? `${q.hours.from}-${q.hours.to}` : "",
+  ].join("|");
+
+/**
+ * Whether a live item belongs in the current feed. Live items are brand new, so an hour
+ * range that ends before the current hour never takes them.
+ */
+export function matchesFeed(item: NewsItem, feed: FeedQuery, liveSpanOpen = true) {
   const located = item.geo.point !== null;
   if (feed.tab === "map" ? !located : located) return false;
+  if (feed.categories.length && !feed.categories.includes(item.category)) return false;
+  if (feed.hours && !liveSpanOpen) return false;
   return !feed.department || item.geo.departmentCode === feed.department;
+}
+
+export type PlaybackStatus = "idle" | "playing" | "paused";
+
+export interface PlaybackState {
+  status: PlaybackStatus;
+  speed: 1 | 2;
+  /** Virtual clock (ms): only news published up to it are shown while playing. */
+  clock: number | null;
+  /** Span being replayed. */
+  from: number;
+  to: number;
+  /** Live arrivals held until the replay ends ("N noticias nuevas en espera"). */
+  queue: NewsItem[];
 }
 
 const initialFeed: FeedState = {
   tab: "map",
   department: null,
-  key: feedKey("map", null),
+  categories: [],
+  hours: null,
+  key: feedKey({ tab: "map", department: null, categories: [], hours: null }),
   items: [],
   cursor: null,
   status: "idle",
@@ -83,7 +124,7 @@ interface NewsState {
   liveCount: number;
   lastLive: NewsItem | null;
   /** Starts a new feed query (tab or department changed): the list is emptied. */
-  feedReset: (tab: FeedTab, department: string | null) => void;
+  feedReset: (query: FeedQuery) => void;
   feedLoading: (key: string) => void;
   feedFailed: (key: string) => void;
   /** Appends a page (older items) for the query `key`. */
@@ -97,6 +138,21 @@ interface NewsState {
   mergeBreaking: (items: NewsItem[], now?: number) => void;
   setHighlight: (id: string | null) => void;
   requestFocus: (id: string) => void;
+
+  // --- Filters and replay (feature 008) ---
+  /** Category and hour filters; the department comes from the map selection. */
+  filters: Pick<Filters, "categories" | "hours">;
+  setCategories: (categories: CategorySlug[]) => void;
+  setHours: (hours: Filters["hours"]) => void;
+  playback: PlaybackState;
+  startPlayback: (from: number, to: number) => void;
+  pausePlayback: () => void;
+  resumePlayback: () => void;
+  setPlaybackSpeed: (speed: 1 | 2) => void;
+  /** Moves the virtual clock; news it passes pulse as if they were arriving. */
+  advancePlayback: (clock: number) => void;
+  /** Ends the replay and releases the queued live news. */
+  stopPlayback: () => void;
 }
 
 const byNewest = (a: NewsItem, b: NewsItem) =>
@@ -105,10 +161,16 @@ const byNewest = (a: NewsItem, b: NewsItem) =>
 /** Live items go on top while the reader is at the top; otherwise they wait in `pending`. */
 function withLiveFeed(feed: FeedState, incoming: NewsItem[]): FeedState {
   const known = new Set([...feed.items, ...feed.pending].map((i) => i.id));
-  const fresh = incoming.filter((i) => !known.has(i.id) && matchesFeed(i, feed));
+  const open = feedSpanIsOpen(feed.hours);
+  const fresh = incoming.filter((i) => !known.has(i.id) && matchesFeed(i, feed, open));
   if (fresh.length === 0) return feed;
   if (feed.atTop) return { ...feed, items: [...fresh, ...feed.items].sort(byNewest) };
   return { ...feed, pending: [...fresh, ...feed.pending].sort(byNewest) };
+}
+
+/** An hour range reaches the present when its end is the next hour (or it has none). */
+function feedSpanIsOpen(hours: Filters["hours"], now = Date.now()) {
+  return !hours || hours.to === (svHour(now) + 1) % 24;
 }
 
 function withBreaking(breaking: NewsItem[], incoming: NewsItem[], now: number) {
@@ -177,10 +239,10 @@ export const useNewsStore = create<NewsState>()((set, get) => ({
   focusRequest: null,
   liveCount: 0,
   lastLive: null,
-  feedReset: (tab, department) => {
-    const key = feedKey(tab, department);
+  feedReset: (query) => {
+    const key = feedKey(query);
     if (get().feed.key === key && get().feed.status !== "error") return;
-    set({ feed: { ...initialFeed, tab, department, key, seeded: true } });
+    set({ feed: { ...initialFeed, ...query, key, seeded: true } });
   },
   feedLoading: (key) => {
     const { feed } = get();
@@ -229,6 +291,14 @@ export const useNewsStore = create<NewsState>()((set, get) => ({
     });
   },
   addLive: (item, now = Date.now()) => {
+    const { playback } = get();
+    if (playback.status !== "idle") {
+      // Replaying the day: hold it until the end.
+      if (!playback.queue.some((q) => q.id === item.id)) {
+        set({ playback: { ...playback, queue: [...playback.queue, item] } });
+      }
+      return;
+    }
     const feature = itemToFeature(item);
     if (feature) get().add(feature, now);
     const { feed, breaking, liveCount } = get();
@@ -246,4 +316,42 @@ export const useNewsStore = create<NewsState>()((set, get) => ({
     if (get().highlightId !== highlightId) set({ highlightId });
   },
   requestFocus: (id) => set({ focusRequest: { id, seq: (get().focusRequest?.seq ?? 0) + 1 } }),
+
+  filters: { categories: NO_FILTERS.categories, hours: NO_FILTERS.hours },
+  setCategories: (categories) => set({ filters: { ...get().filters, categories } }),
+  setHours: (hours) => set({ filters: { ...get().filters, hours } }),
+  playback: { status: "idle", speed: 1, clock: null, from: 0, to: 0, queue: [] },
+  startPlayback: (from, to) =>
+    set({ playback: { ...get().playback, status: "playing", clock: from, from, to, queue: [] } }),
+  pausePlayback: () => {
+    const { playback } = get();
+    if (playback.status === "playing") set({ playback: { ...playback, status: "paused" } });
+  },
+  resumePlayback: () => {
+    const { playback } = get();
+    if (playback.status === "paused") set({ playback: { ...playback, status: "playing" } });
+  },
+  setPlaybackSpeed: (speed) => set({ playback: { ...get().playback, speed } }),
+  advancePlayback: (clock) => {
+    const { playback, items, arrivals } = get();
+    if (playback.status === "idle" || playback.clock === null) return;
+    // News published between the previous and the new clock "arrive": they pulse.
+    const next = new Map(arrivals);
+    const now = Date.now();
+    let stagger = 0;
+    for (const [id, f] of items) {
+      const t = Date.parse(f.properties.publishedAt);
+      if (t > playback.clock && t <= clock && stagger < 20) {
+        next.set(id, now + stagger * PULSE_STAGGER_MS);
+        stagger += 1;
+      }
+    }
+    set({ playback: { ...playback, clock }, arrivals: stagger ? next : arrivals });
+  },
+  stopPlayback: () => {
+    const { playback } = get();
+    if (playback.status === "idle") return;
+    set({ playback: { ...playback, status: "idle", clock: null, queue: [] } });
+    for (const item of playback.queue) get().addLive(item);
+  },
 }));

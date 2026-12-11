@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { AREA_FILES, type AreaCollection, type AreaLevel, type AreaProperties } from "@/types/geo";
 import { useMapStore } from "./map-store";
 import { countByDepartment } from "./news-data";
+import { visibleContext, visibleNews } from "./visible";
 import { attachNews } from "./news-overlay";
 import { useNewsStore } from "./news-store";
 import {
@@ -67,15 +68,9 @@ function activeLevel(zoom: number): AreaLevel {
   return "departamento";
 }
 
-/** Phones: the feed is a bottom sheet that always covers the lower 7.5rem of the map. */
-const PHONE = "(max-width: 767px)";
-const SHEET_PEEK_PX = 120;
-
 function fitPadding(container: HTMLElement) {
   const base = Math.min(48, Math.round(container.clientWidth * 0.06));
-  // Leave room for the department list that sits at the bottom of the map (and the sheet).
-  const sheet = window.matchMedia(PHONE).matches ? SHEET_PEEK_PX : 0;
-  return { top: base, right: base, left: base, bottom: base + 56 + sheet };
+  return { top: base, right: base, left: base, bottom: base };
 }
 
 export default function SalvadorMap() {
@@ -169,15 +164,24 @@ export default function SalvadorMap() {
     }
 
     function syncCounts() {
-      const { items, now } = useNewsStore.getState();
-      const counts = countByDepartment(items.values(), now);
+      // Counts follow the category, hour and replay filters, not the department one.
+      const state = useNewsStore.getState();
+      const shown = visibleNews(state.items.values(), visibleContext(state, null));
+      const counts = countByDepartment(shown, state.now);
       for (const [code, el] of labelCounts) {
         const n = counts.get(code) ?? 0;
         el.textContent = n ? String(n) : "";
       }
     }
     const unsubscribeCounts = useNewsStore.subscribe((state, prev) => {
-      if (state.items !== prev.items || state.now !== prev.now) syncCounts();
+      if (
+        state.items !== prev.items ||
+        state.now !== prev.now ||
+        state.filters !== prev.filters ||
+        state.playback.clock !== prev.playback.clock
+      ) {
+        syncCounts();
+      }
     });
 
     function syncLabels() {
@@ -390,8 +394,8 @@ export default function SalvadorMap() {
       </div>
       {failed && (
         <p className="absolute inset-x-4 top-4 rounded-sm border border-line bg-surface p-3 text-sm text-muted">
-          No se pudo dibujar el mapa en este dispositivo. Puedes explorar por departamento con la
-          lista de abajo.
+          No se pudo dibujar el mapa en este dispositivo. Puedes filtrar por departamento arriba y
+          leer las noticias en la lista.
         </p>
       )}
     </>

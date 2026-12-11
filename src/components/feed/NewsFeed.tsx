@@ -2,8 +2,10 @@
 
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { clearFilters, type DepartmentOption } from "@/components/filters/filter-actions";
 import { useMapStore } from "@/components/map/map-store";
-import { feedKey, useNewsStore, type FeedTab } from "@/components/map/news-store";
+import { feedKey, useNewsStore, type FeedQuery, type FeedTab } from "@/components/map/news-store";
+import { barsToSpan, hoursToBars } from "@/lib/filters/hours";
 import type { NewsItem, NewsPage } from "@/types/news";
 import { NewsCard } from "./NewsCard";
 
@@ -16,9 +18,16 @@ const TABS: { id: FeedTab; label: string }[] = [
   { id: "national", label: "Nacional" },
 ];
 
-function pageUrl(tab: FeedTab, department: string | null, cursor: string | null) {
-  const params = new URLSearchParams({ scope: tab, limit: String(PAGE_SIZE) });
-  if (department) params.set("department", department);
+/** `/api/news` URL of a feed query; the hour range becomes `since`/`until` right now. */
+export function pageUrl(query: FeedQuery, cursor: string | null, now = Date.now()) {
+  const params = new URLSearchParams({ scope: query.tab, limit: String(PAGE_SIZE) });
+  if (query.department) params.set("department", query.department);
+  if (query.categories.length) params.set("category", query.categories.join(","));
+  if (query.hours) {
+    const span = barsToSpan(hoursToBars(query.hours.from, query.hours.to, now), now);
+    params.set("since", new Date(span.since).toISOString());
+    if (span.until !== null) params.set("until", new Date(span.until).toISOString());
+  }
   if (cursor) params.set("cursor", cursor);
   return `/api/news?${params}`;
 }
@@ -30,53 +39,75 @@ async function fetchPage(url: string): Promise<NewsPage> {
 }
 
 interface NewsFeedProps {
-  /** First page rendered on the server ("En el mapa", whole country), or `null`. */
+  /** First page rendered on the server for `initialQuery` (the URL filters), or `null`. */
   initial: NewsPage | null;
+  initialQuery: FeedQuery;
   /** Server clock used for the first render, so relative times hydrate identically. */
   renderedAt: number;
-  departmentNames: Record<string, string>;
+  departments: DepartmentOption[];
 }
 
 /**
  * The live news list (feature 007): tabs, department filter, infinite scroll by cursor,
  * "N noticias nuevas ↑" and highlighting of the map point on hover/focus.
  */
-export function NewsFeed({ initial, renderedAt, departmentNames }: NewsFeedProps) {
+export function NewsFeed({ initial, initialQuery, renderedAt, departments }: NewsFeedProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const selectedArea = useMapStore((s) => s.selectedArea);
   const selectArea = useMapStore((s) => s.selectArea);
   const department = selectedArea?.code.slice(0, 7) ?? null;
+  const categories = useNewsStore((s) => s.filters.categories);
+  const hours = useNewsStore((s) => s.filters.hours);
+  const clock = useNewsStore((s) => s.playback.clock);
   const feed = useNewsStore((s) => s.feed);
   const storeNow = useNewsStore((s) => s.now);
   const liveStatus = useNewsStore((s) => s.status);
+  const departmentNames = Object.fromEntries(departments.map((d) => [d.code, d.name]));
 
   // Until the store has the server page, render it as is (same markup as the server).
-  const initialKey = feedKey("map", null);
   const usesInitial = initial !== null && !feed.seeded;
-  const items = usesInitial && initial ? initial.items : feed.items;
+  const loaded = usesInitial && initial ? initial.items : feed.items;
+  // Replaying the day: hide what was published after the virtual clock.
+  const items = clock === null ? loaded : loaded.filter((i) => Date.parse(i.publishedAt) <= clock);
   const now = usesInitial ? renderedAt : storeNow;
 
+  // Once: start the feed with the current filters (the URL ones were applied by the filter
+  // bar, or the reader already changed them), reusing the server page if it is that query.
   useEffect(() => {
     const store = useNewsStore.getState();
-    store.feedReset(store.feed.tab, department);
-  }, [department]);
-
-  // Seed the store with the server page once.
-  useEffect(() => {
-    const { feed: current, feedAppend } = useNewsStore.getState();
-    if (initial && !current.seeded && current.key === initialKey) {
-      feedAppend(initialKey, initial);
+    if (store.feed.seeded) return;
+    const query: FeedQuery = {
+      tab: "map",
+      department: useMapStore.getState().selectedArea?.code.slice(0, 7) ?? null,
+      categories: store.filters.categories,
+      hours: store.filters.hours,
+    };
+    store.feedReset(query);
+    if (initial && feedKey(query) === feedKey(initialQuery)) {
+      store.feedAppend(feedKey(query), initial);
     }
-  }, [initial, initialKey]);
+  }, [initial, initialQuery]);
+
+  // Any filter change starts a new query (same key ⇒ nothing happens).
+  const categoriesKey = categories.join(",");
+  const hoursKey = hours ? `${hours.from}-${hours.to}` : "";
+  useEffect(() => {
+    const store = useNewsStore.getState();
+    if (!store.feed.seeded) return;
+    // Read the stores, not this render: the URL filters may have just been applied.
+    const { categories: cats, hours: hrs } = store.filters;
+    const dep = useMapStore.getState().selectedArea?.code.slice(0, 7) ?? null;
+    store.feedReset({ tab: store.feed.tab, department: dep, categories: cats, hours: hrs });
+  }, [department, categoriesKey, hoursKey]);
 
   const loadMore = useCallback(async () => {
     const { feed: current, feedLoading, feedAppend, feedFailed } = useNewsStore.getState();
     if (current.status === "loading" || current.done) return;
-    const { key, tab, department: dep, cursor } = current;
+    const { key, cursor } = current;
     feedLoading(key);
     try {
-      feedAppend(key, await fetchPage(pageUrl(tab, dep, cursor)));
+      feedAppend(key, await fetchPage(pageUrl(current, cursor)));
     } catch {
       feedFailed(key);
     }
@@ -107,10 +138,10 @@ export function NewsFeed({ initial, renderedAt, departmentNames }: NewsFeedProps
   // Without Realtime, re-read the newest page every minute (and once when it comes back).
   useEffect(() => {
     const refreshHead = async () => {
-      const { key, tab, department: dep } = useNewsStore.getState().feed;
+      const current = useNewsStore.getState().feed;
       try {
-        const page = await fetchPage(pageUrl(tab, dep, null));
-        useNewsStore.getState().feedHead(key, page.items);
+        const page = await fetchPage(pageUrl(current, null));
+        useNewsStore.getState().feedHead(current.key, page.items);
       } catch {
         // The next poll retries.
       }
@@ -133,7 +164,9 @@ export function NewsFeed({ initial, renderedAt, departmentNames }: NewsFeedProps
     scrollRef.current?.scrollTo({ top: 0 });
   };
 
-  const setTab = (tab: FeedTab) => useNewsStore.getState().feedReset(tab, department);
+  const setTab = (tab: FeedTab) =>
+    useNewsStore.getState().feedReset({ tab, department, categories, hours });
+  const filtered = department !== null || categories.length > 0 || hours !== null;
   const departmentName = department ? (departmentNames[department] ?? department) : null;
 
   return (
@@ -213,6 +246,7 @@ export function NewsFeed({ initial, renderedAt, departmentNames }: NewsFeedProps
             done={feed.done && !usesInitial}
             tab={feed.tab}
             departmentName={departmentName}
+            filtered={filtered}
             onRetry={() => void loadMore()}
           />
           <div ref={sentinelRef} aria-hidden="true" className="h-px" />
@@ -272,6 +306,7 @@ function FeedStatus({
   done,
   tab,
   departmentName,
+  filtered,
   onRetry,
 }: {
   empty: boolean;
@@ -279,6 +314,7 @@ function FeedStatus({
   done: boolean;
   tab: FeedTab;
   departmentName: string | null;
+  filtered: boolean;
   onRetry: () => void;
 }) {
   if (status === "error") {
@@ -301,12 +337,27 @@ function FeedStatus({
   if (empty) {
     const where = departmentName ? ` en ${departmentName}` : "";
     const message =
-      tab === "map"
-        ? `No hay noticias ubicadas${where} en las últimas 24 horas.`
-        : departmentName
-          ? "Las noticias nacionales no tienen departamento: quita el filtro para verlas."
-          : "No hay noticias nacionales en las últimas 24 horas.";
-    return <p className="px-4 py-6 text-sm text-muted md:px-6">{message}</p>;
+      tab === "national" && departmentName
+        ? "Las noticias nacionales no tienen departamento: quita el filtro para verlas."
+        : filtered
+          ? "Ninguna noticia coincide con estos filtros."
+          : tab === "map"
+            ? `No hay noticias ubicadas${where} en las últimas 24 horas.`
+            : "No hay noticias nacionales en las últimas 24 horas.";
+    return (
+      <div className="px-4 py-6 md:px-6">
+        <p className="text-sm text-muted">{message}</p>
+        {filtered && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="mt-3 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-accent"
+          >
+            Quitar filtros
+          </button>
+        )}
+      </div>
+    );
   }
   if (done) {
     return (

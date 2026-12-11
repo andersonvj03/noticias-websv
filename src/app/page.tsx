@@ -4,7 +4,7 @@ import { FeedSlot } from "@/components/layout/FeedSlot";
 import { MapSlot } from "@/components/layout/MapSlot";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <SiteHeader />
@@ -12,7 +12,7 @@ export default function Home() {
       <LiveAnnouncer />
       <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,65fr)_minmax(20rem,35fr)] lg:grid-rows-[minmax(0,1fr)]">
         <MapSlot />
-        <FeedSlot />
+        <FeedSlot searchParams={searchParams} />
       </main>
     </>
   );
