@@ -6,12 +6,13 @@ import {
   type MapGeoJSONFeature,
 } from "maplibre-gl";
 import { createRoot, type Root } from "react-dom/client";
-import { NewsCard } from "./NewsCard";
+import { NewsPopup } from "./NewsPopup";
 import { pulseData, toMapData, PULSE_MS, type MapNewsProperties } from "./news-data";
 import {
   addNewsLayers,
   newsPaint,
   readNewsColors,
+  HIGHLIGHT_SOURCE,
   NEWS_LAYERS,
   NEWS_SOURCE,
   PULSE_SOURCE,
@@ -26,6 +27,8 @@ type PaintProperty = Parameters<MapLibreMap["setPaintProperty"]>[1];
 type PaintValue = Parameters<MapLibreMap["setPaintProperty"]>[2];
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** "Ver en el mapa" zooms past the clustering so the point stands alone. */
+const FOCUS_ZOOM = 11.5;
 
 /**
  * News on top of the area layers: clustered points (bubbles are HTML buttons, so they are
@@ -147,12 +150,44 @@ export function attachNews(map: MapLibreMap, container: HTMLElement, colors: Map
   }
 
   function openCard(feature: MapGeoJSONFeature) {
-    closePopup();
-    const props = feature.properties as MapNewsProperties;
     const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
+    showCard(feature.properties as MapNewsProperties, [lng, lat]);
+  }
+
+  /** Map properties of a stored item (id, age…), or `null` if it is not on the map. */
+  function mapItem(id: string) {
+    const { items, now } = useNewsStore.getState();
+    const feature = items.get(id);
+    return feature ? (toMapData([feature], now).features[0] ?? null) : null;
+  }
+
+  function highlight(id: string | null) {
+    const feature = id ? mapItem(id) : null;
+    void map
+      .getSource<GeoJSONSource>(HIGHLIGHT_SOURCE)
+      ?.setData({ type: "FeatureCollection", features: feature ? [feature] : [] });
+    if (id && feature) container.dataset.highlightNews = id;
+    else delete container.dataset.highlightNews;
+  }
+
+  /** "Ver en el mapa" from the feed: fly to the point, then open its card. */
+  function focusOn(id: string) {
+    const feature = mapItem(id);
+    if (!feature) return;
+    const center = feature.geometry.coordinates as [number, number];
+    map.once("moveend", () => showCard(feature.properties, center));
+    map.easeTo({
+      center,
+      zoom: Math.max(map.getZoom(), FOCUS_ZOOM),
+      duration: prefersReducedMotion() ? 0 : 800,
+    });
+  }
+
+  function showCard(props: MapNewsProperties, [lng, lat]: [number, number]) {
+    closePopup();
     const node = document.createElement("div");
     popupRoot = createRoot(node);
-    popupRoot.render(<NewsCard news={props} now={Date.now()} />);
+    popupRoot.render(<NewsPopup news={props} now={Date.now()} />);
     const current = new Popup({ maxWidth: "18rem", offset: 12, className: "news-popup" })
       .setLngLat([lng, lat])
       .setDOMContent(node)
@@ -183,6 +218,10 @@ export function attachNews(map: MapLibreMap, container: HTMLElement, colors: Map
   const unsubscribe = useNewsStore.subscribe((state, prev) => {
     if (state.items !== prev.items || state.now !== prev.now) scheduleDraw();
     else if (state.arrivals !== prev.arrivals) startPulse();
+    if (state.highlightId !== prev.highlightId) highlight(state.highlightId);
+    if (state.focusRequest && state.focusRequest !== prev.focusRequest) {
+      focusOn(state.focusRequest.id);
+    }
   });
   map.on("data", (e) => {
     if (

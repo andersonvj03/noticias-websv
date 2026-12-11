@@ -24,6 +24,7 @@ describe("parseNewsQuery", () => {
     expect(q.limit).toBe(50);
     expect(q.categories).toEqual([]);
     expect(q.department).toBeNull();
+    expect(q.scope).toBe("all");
     expect(q.cursor).toBeNull();
   });
 
@@ -38,6 +39,12 @@ describe("parseNewsQuery", () => {
     expect(q.since).toEqual(new Date("2026-12-01T06:00:00Z"));
     expect(q.department).toBe("SLV.010");
     expect(q.limit).toBe(100);
+  });
+
+  it("accepts the feed scopes; GeoJSON is always `map`", () => {
+    expect(ok("scope=national").scope).toBe("national");
+    expect(ok("scope=map").scope).toBe("map");
+    expect(ok("format=geojson&scope=national").scope).toBe("map");
   });
 
   it("uses `until − 24 h` when only until is given", () => {
@@ -62,6 +69,7 @@ describe("parseNewsQuery", () => {
     ["category=farandula", /category/],
     ["department=SLV.015", /department/],
     ["department=san-salvador", /department/],
+    ["scope=located", /scope/],
     ["since=ayer", /since/],
     ["until=2026-12-10", /until/],
     ["since=2026-12-10T10:00:00Z&until=2026-12-10T09:00:00Z", /anterior/],

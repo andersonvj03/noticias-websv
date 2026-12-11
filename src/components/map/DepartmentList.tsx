@@ -27,10 +27,11 @@ export function DepartmentList({ departments }: { departments: DepartmentOption[
   const counts = useMemo(() => countByDepartment(items.values(), now), [items, now]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 p-3">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 p-3 max-md:bottom-[7.5rem]">
       <div className="pointer-events-auto flex items-center justify-between gap-2 self-stretch">
         <p
           aria-live="polite"
+          data-testid="selected-area"
           className="min-w-0 truncate rounded-sm bg-bg/80 px-2 py-1 font-mono text-[0.65rem] tracking-widest text-muted uppercase backdrop-blur"
         >
           {selectedArea ? (

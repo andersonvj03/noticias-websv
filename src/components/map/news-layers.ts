@@ -8,10 +8,12 @@ type CirclePaint = NonNullable<CircleLayer["paint"]>;
 
 export const NEWS_SOURCE = "news";
 export const PULSE_SOURCE = "news-pulse";
+export const HIGHLIGHT_SOURCE = "news-highlight";
 export const NEWS_LAYERS = {
   halo: "news-halo",
   points: "news-points",
   pulse: "news-pulse",
+  highlight: "news-highlight",
 } as const;
 
 /** Points join into bubbles below this zoom; at MAX_ZOOM everything is apart. */
@@ -22,6 +24,7 @@ export interface NewsColors {
   categories: Record<string, string>;
   live: string;
   bg: string;
+  fg: string;
 }
 
 /** Category and "live" colors from the theme tokens (globals.css). */
@@ -35,6 +38,7 @@ export function readNewsColors(base: MapColors, root: HTMLElement = document.doc
     categories,
     live: css.getPropertyValue("--color-live").trim() || base.accent,
     bg: base.bg,
+    fg: base.fg,
   } satisfies NewsColors;
 }
 
@@ -76,6 +80,13 @@ export function newsPaint(
       "circle-radius": ["+", 6, ["*", 22, ["get", "t"]]],
       "circle-stroke-opacity": ["-", 0.9, ["*", 0.9, ["get", "t"]]],
     },
+    // Card hovered or focused in the feed (feature 007): visible even inside a bubble.
+    "news-highlight": {
+      "circle-color": categoryColor(colors),
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 6, 12, 9],
+      "circle-stroke-color": colors.fg,
+      "circle-stroke-width": 3,
+    },
   };
 }
 
@@ -90,6 +101,7 @@ export function addNewsLayers(map: MapLibreMap, colors: NewsColors) {
     clusterMaxZoom: CLUSTER_MAX_ZOOM,
   });
   map.addSource(PULSE_SOURCE, { type: "geojson", data: empty });
+  map.addSource(HIGHLIGHT_SOURCE, { type: "geojson", data: empty });
   const paint = newsPaint(colors);
   const unclustered: CircleLayer["filter"] = ["!", ["has", "point_count"]];
   map.addLayer({
@@ -111,5 +123,11 @@ export function addNewsLayers(map: MapLibreMap, colors: NewsColors) {
     type: "circle",
     source: PULSE_SOURCE,
     paint: paint["news-pulse"],
+  });
+  map.addLayer({
+    id: NEWS_LAYERS.highlight,
+    type: "circle",
+    source: HIGHLIGHT_SOURCE,
+    paint: paint["news-highlight"],
   });
 }

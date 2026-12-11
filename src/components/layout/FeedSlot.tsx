@@ -1,24 +1,28 @@
-import type { ReactNode } from "react";
+import { Suspense } from "react";
+import { FeedCount } from "@/components/feed/FeedCount";
+import { FirstFeedPage } from "@/components/feed/FirstFeedPage";
+import { MobileSheet } from "@/components/feed/MobileSheet";
+import { getDepartmentOptions } from "@/geo/departments";
 import { CATEGORIES, categoryColorVar } from "@/lib/categories";
 
 /**
- * Side panel that will host the live feed (feature 007).
- * Until then it shows the empty state and the category legend.
+ * Side panel with the live feed (feature 007); a bottom sheet on phones.
+ * The first page streams from the server; the legend sits below the list.
  */
-export function FeedSlot({ children }: { children?: ReactNode }) {
+export function FeedSlot() {
+  const departmentNames = Object.fromEntries(getDepartmentOptions().map((d) => [d.code, d.name]));
   return (
-    <aside
-      aria-labelledby="feed-title"
-      className="flex flex-col border-line bg-surface md:border-t lg:border-t-0 lg:border-l"
-    >
+    <MobileSheet labelledBy="feed-title">
       <div className="flex items-baseline justify-between border-b border-line px-4 py-3 md:px-6">
         <h2 id="feed-title" className="font-display text-lg font-semibold">
           Hoy en El Salvador
         </h2>
-        <p className="font-mono text-xs text-muted tabular-nums">0 noticias</p>
+        <FeedCount />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">{children ?? <EmptyFeed />}</div>
+      <Suspense fallback={<FeedSkeleton />}>
+        <FirstFeedPage departmentNames={departmentNames} />
+      </Suspense>
 
       <footer className="border-t border-line px-4 py-3 md:px-6">
         <h3 className="font-mono text-[0.65rem] tracking-widest text-muted uppercase">
@@ -37,18 +41,16 @@ export function FeedSlot({ children }: { children?: ReactNode }) {
           ))}
         </ul>
       </footer>
-    </aside>
+    </MobileSheet>
   );
 }
 
-function EmptyFeed() {
+function FeedSkeleton() {
   return (
-    <div className="px-4 py-6 md:px-6">
-      <p className="text-sm text-muted">
-        Todavía no hay noticias. Cuando la ingesta esté activa, aparecerán aquí en tiempo real, con
-        enlace al medio original.
+    <div className="min-h-0 flex-1 px-4 py-6 md:px-6">
+      <p role="status" className="font-mono text-xs text-muted">
+        Cargando noticias…
       </p>
-      {/* Skeleton cards preview the rhythm of the future feed. */}
       <ul aria-hidden="true" className="mt-6 space-y-5">
         {[0, 1, 2].map((i) => (
           <li key={i} className="space-y-2 border-l-2 border-line pl-3 opacity-60">

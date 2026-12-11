@@ -141,6 +141,7 @@ describe.skipIf(!db)("base de datos: noticias", () => {
         until: new Date("2001-01-02T00:00:00Z"),
         categories: [],
         department: null,
+        scope: "all",
         limit: 7,
         cursor: null,
       };
@@ -158,6 +159,37 @@ describe.skipIf(!db)("base de datos: noticias", () => {
       expect(pages).toBe(4);
       expect(seen).toHaveLength(25);
       expect(new Set(seen).size).toBe(25);
+    });
+  });
+
+  it("separa las noticias con ubicación (scope=map) de las nacionales (scope=national)", async () => {
+    await inRollback(async (tx) => {
+      const sourceId = await createSource(tx);
+      const at = new Date(Date.UTC(2001, 0, 1, 12));
+      await tx.insert(news).values([
+        item(sourceId, { publishedAt: at }),
+        item(sourceId, {
+          publishedAt: at,
+          geoLevel: "departamento",
+          departmentCode: "SLV.010",
+          geom: { x: -89.2, y: 13.7 },
+        }),
+      ]);
+      const base: NewsQuery = {
+        format: "json",
+        since: new Date("2001-01-01T00:00:00Z"),
+        until: new Date("2001-01-02T00:00:00Z"),
+        categories: [],
+        department: null,
+        scope: "all",
+        limit: 10,
+        cursor: null,
+      };
+      const levels = async (scope: NewsQuery["scope"]) =>
+        (await listNews({ ...base, scope }, tx)).items.map((i) => i.geo.level);
+      expect((await levels("all")).sort()).toEqual(["departamento", "nacional"]);
+      expect(await levels("map")).toEqual(["departamento"]);
+      expect(await levels("national")).toEqual(["nacional"]);
     });
   });
 

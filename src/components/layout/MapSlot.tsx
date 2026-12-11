@@ -8,7 +8,7 @@ export function MapSlot() {
   return (
     <section
       aria-label="Mapa de noticias de El Salvador"
-      className="relative h-[calc(100dvh-4.25rem)] min-h-80 overflow-hidden bg-bg md:h-[60dvh] lg:h-auto"
+      className="relative min-h-0 flex-1 overflow-hidden bg-bg md:h-[60dvh] md:flex-none lg:h-auto"
     >
       <NewsLive />
       <MapView />

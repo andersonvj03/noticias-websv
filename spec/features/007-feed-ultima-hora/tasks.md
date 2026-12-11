@@ -1,16 +1,23 @@
 # 007 · Feed lateral y última hora — Tareas
 
-- [ ] `NewsCard` con diseño editorial y chip de categoría.
-- [ ] `NewsFeed` con primera página renderizada en servidor e hidratación del store.
-- [ ] Scroll infinito por cursor y virtualización (> 100 elementos).
-- [ ] Banner "N noticias nuevas ↑" con `pendingIds`.
-- [ ] Sincronía hover/focus ↔ punto del mapa y "Ver en el mapa".
-- [ ] Filtro por departamento seleccionado + chip para quitarlo.
-- [ ] Pestañas "En el mapa" / "Nacional".
-- [ ] `BreakingTicker` con pausa y modo de movimiento reducido.
-- [ ] `MobileSheet` con tres alturas.
-- [ ] Región `aria-live` con anuncios agrupados.
-- [ ] E2E: nueva noticia aparece en feed y mapa; foco en tarjeta resalta el punto; navegación completa con teclado.
-- [ ] Revisión con lector de pantalla (NVDA u Orca) y anotar resultados.
-- [ ] Validar contra los criterios de aceptación de `spec.md`.
+- [x] `NewsCard` con diseño editorial y chip de categoría.
+- [x] `NewsFeed` con primera página renderizada en servidor e hidratación del store.
+- [x] Scroll infinito por cursor y virtualización (> 100 elementos).
+- [x] Banner "N noticias nuevas ↑" con `pendingIds`.
+- [x] Sincronía hover/focus ↔ punto del mapa y "Ver en el mapa".
+- [x] Filtro por departamento seleccionado + chip para quitarlo.
+- [x] Pestañas "En el mapa" / "Nacional".
+- [x] `BreakingTicker` con pausa y modo de movimiento reducido.
+- [x] `MobileSheet` con tres alturas.
+- [x] Región `aria-live` con anuncios agrupados.
+- [x] E2E: nueva noticia aparece en feed y mapa; foco en tarjeta resalta el punto; navegación completa con teclado.
+- [ ] Revisión con lector de pantalla (NVDA u Orca) y anotar resultados. **Pendiente: la hace el autor.** Qué comprobar:
+  - [ ] El teletipo se anuncia como región «Última hora» y sus enlaces se leen una sola vez (la copia del bucle está oculta).
+  - [ ] Las pestañas «En el mapa» / «Nacional» se anuncian como pestañas; las flechas cambian de pestaña.
+  - [ ] Cada tarjeta se lee como artículo con su titular; el enlace dice que abre el medio en una pestaña nueva.
+  - [ ] «Ver en el mapa: <titular>» mueve el mapa y abre la tarjeta del punto.
+  - [ ] Al llegar noticias se oye «Nueva noticia: …» o «N noticias nuevas», como mucho una vez cada 30 s.
+  - [ ] El chip del departamento se lee como «<Departamento>: quitar el filtro de departamento».
+  - [ ] En el móvil, el asa del panel dice su altura («asomado», «a media altura», «completo»).
+- [x] Validar contra los criterios de aceptación de `spec.md`.
 - [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.

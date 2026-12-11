@@ -67,10 +67,15 @@ function activeLevel(zoom: number): AreaLevel {
   return "departamento";
 }
 
+/** Phones: the feed is a bottom sheet that always covers the lower 7.5rem of the map. */
+const PHONE = "(max-width: 767px)";
+const SHEET_PEEK_PX = 120;
+
 function fitPadding(container: HTMLElement) {
   const base = Math.min(48, Math.round(container.clientWidth * 0.06));
-  // Leave room for the department list that sits at the bottom of the map.
-  return { top: base, right: base, left: base, bottom: base + 56 };
+  // Leave room for the department list that sits at the bottom of the map (and the sheet).
+  const sheet = window.matchMedia(PHONE).matches ? SHEET_PEEK_PX : 0;
+  return { top: base, right: base, left: base, bottom: base + 56 + sheet };
 }
 
 export default function SalvadorMap() {
@@ -105,8 +110,10 @@ export default function SalvadorMap() {
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,
-        // On narrow screens the page scrolls past the map to reach the feed.
-        cooperativeGestures: window.matchMedia("(max-width: 1023px)").matches,
+        // On tablets the page scrolls past the map to reach the feed; on phones the feed is a
+        // bottom sheet and the page does not scroll, so one finger can move the map.
+        cooperativeGestures: window.matchMedia("(min-width: 768px) and (max-width: 1023px)")
+          .matches,
         // Added below in the top-left corner: the bottom edge holds the department list.
         attributionControl: false,
         locale: LOCALE,

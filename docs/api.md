@@ -14,6 +14,7 @@ Devuelve las noticias filtradas, de la más reciente a la más antigua.
 | `until`      | fecha ISO 8601 con zona           | ahora            | Exclusivo. El rango `since`–`until` no puede superar 90 días (retención de datos).                         |
 | `category`   | una o varias categorías           | todas            | Repetido (`?category=salud&category=clima`) o separado por comas (`?category=salud,clima`).               |
 | `department` | código de departamento            | todos            | De `SLV.001` a `SLV.014` (códigos de `public/geo/departamentos.json`).                                    |
+| `scope`      | `all` \| `map` \| `national`       | `all`            | `map`: solo noticias con ubicación; `national`: solo las nacionales (sin punto). GeoJSON siempre es `map`. |
 | `limit`      | entero                            | 50 (GeoJSON 500) | Máximo 100 en JSON y 1000 en GeoJSON.                                                                     |
 | `cursor`     | texto opaco                       | —                | El `nextCursor` de la página anterior. No se admite con `format=geojson`.                                 |
 | `format`     | `json` \| `geojson`               | `json`           |                                                                                                          |

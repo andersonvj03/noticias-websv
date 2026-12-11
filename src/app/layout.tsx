@@ -51,7 +51,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="flex min-h-full flex-col lg:h-dvh">{children}</body>
+      <body className="flex min-h-full flex-col max-md:h-dvh max-md:overflow-hidden lg:h-dvh">
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rowToFeature } from "./news-row";
+import { rowToFeature, rowToItem } from "./news-row";
 
 /** Shape captured from a real Supabase Realtime INSERT event on `news`. */
 const row = {
@@ -54,6 +54,19 @@ describe("rowToFeature", () => {
     ).toBeNull();
     expect(rowToFeature({ ...row, category: "farándula" }, names)).toBeNull();
     expect(rowToFeature(null, names)).toBeNull();
+  });
+
+  it("keeps national rows as feed items without a point", () => {
+    const item = rowToItem(
+      { ...row, geo_level: "nacional", geom: null, department_code: null, summary: "Extracto" },
+      names,
+    );
+    expect(item).toMatchObject({
+      id: row.id,
+      summary: "Extracto",
+      source: { name: "Diario Demo" },
+      geo: { level: "nacional", point: null, departmentCode: null },
+    });
   });
 
   it("uses a generic outlet name when the source is unknown", () => {

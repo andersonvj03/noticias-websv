@@ -43,13 +43,13 @@ test.describe("Mapa de El Salvador", () => {
 
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText("Seleccionado:")).toBeAttached();
-    await expect(page.locator("[aria-live=polite]")).toContainText("San Salvador");
+    await expect(page.getByTestId("selected-area")).toContainText("San Salvador");
     await expect.poll(() => zoomOf(page), { timeout: 10_000 }).toBeGreaterThan(initialZoom + 1);
     // San Salvador is small: the zoom crosses level 9, so municipios load on demand.
     await municipalities;
 
     await page.getByRole("button", { name: "Ver todo el país" }).click();
-    await expect(page.locator("[aria-live=polite]")).toContainText("Todo el país");
+    await expect(page.getByTestId("selected-area")).toContainText("Todo el país");
     await expect.poll(() => zoomOf(page), { timeout: 10_000 }).toBeCloseTo(initialZoom, 0);
     await expect(button).toHaveAttribute("aria-pressed", "false");
   });
@@ -62,7 +62,7 @@ test.describe("Mapa de El Salvador", () => {
     await button.focus();
     await page.keyboard.press("Enter");
     await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[aria-live=polite]")).toContainText("La Unión");
+    await expect(page.getByTestId("selected-area")).toContainText("La Unión");
   });
 
   test("a 360 px el mapa ocupa la pantalla sin scroll horizontal", async ({ page }) => {

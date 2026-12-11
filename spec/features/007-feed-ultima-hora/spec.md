@@ -1,6 +1,6 @@
 # 007 · Feed lateral y última hora
 
-**Estado:** propuesta
+**Estado:** implementada (pendiente de revisión)
 
 ## Qué hace
 

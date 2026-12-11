@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { getBrowserSupabase, subscribeToNews } from "@/lib/realtime/news-channel";
-import { rowToFeature } from "@/lib/realtime/news-row";
-import type { NewsFeatureCollection } from "@/types/news";
+import { rowToItem } from "@/lib/realtime/news-row";
+import type { NewsFeatureCollection, NewsPage } from "@/types/news";
 import { useNewsStore } from "./news-store";
 
 /** Every located item of the last 24 h (the API default window). */
@@ -13,12 +13,25 @@ const POLL_MS = 60_000;
 /** The API is cached 30 s on the CDN: a second catch-up after reconnecting sees past it. */
 const CATCH_UP_AGAIN_MS = 35_000;
 const TICK_MS = 60_000;
+const BREAKING_MS = 30 * 60_000;
 
 async function fetchWindow(live: boolean) {
   const response = await fetch(WINDOW_URL);
   if (!response.ok) throw new Error(`GET /api/news → ${response.status}`);
   const collection = (await response.json()) as NewsFeatureCollection;
   useNewsStore.getState().mergeWindow(collection, { live });
+}
+
+/**
+ * News of the last 30 min for the ticker, located or not. `since` is rounded to the minute
+ * so every reader in that minute shares the CDN-cached answer.
+ */
+async function fetchBreaking() {
+  const since = new Date(Math.floor((Date.now() - BREAKING_MS) / 60_000) * 60_000).toISOString();
+  const response = await fetch(`/api/news?limit=50&since=${encodeURIComponent(since)}`);
+  if (!response.ok) throw new Error(`GET /api/news → ${response.status}`);
+  const page = (await response.json()) as NewsPage;
+  useNewsStore.getState().mergeBreaking(page.items);
 }
 
 /**
@@ -36,6 +49,7 @@ export function useNewsLive() {
     let disposed = false;
 
     const refresh = () => fetchWindow(store().loaded).catch(() => {});
+    const refreshBreaking = () => fetchBreaking().catch(() => {});
 
     async function loadSourceNames() {
       if (!supabase) return;
@@ -46,8 +60,8 @@ export function useNewsLive() {
     async function onInsert(row: unknown) {
       const sourceId = (row as { source_id?: unknown } | null)?.source_id;
       if (typeof sourceId === "string" && !sourceNames.has(sourceId)) await loadSourceNames();
-      const feature = rowToFeature(row, sourceNames);
-      if (feature && !disposed) store().add(feature);
+      const item = rowToItem(row, sourceNames);
+      if (item && !disposed) store().addLive(item);
     }
 
     function connect() {
@@ -86,12 +100,17 @@ export function useNewsLive() {
     if (!supabase) store().setStatus("reconnecting");
     // If this first load fails, the poll below retries it (without pulsing everything).
     void refresh().finally(() => void loadSourceNames().finally(connect));
+    void refreshBreaking();
 
     const poll = setInterval(() => {
       if (document.visibilityState !== "visible") return;
       if (store().status !== "live" || !store().loaded) void refresh();
     }, POLL_MS);
-    const tick = setInterval(() => store().tick(), TICK_MS);
+    const tick = setInterval(() => {
+      store().tick();
+      // The ticker also catches what Realtime may have missed (cheap: cached per minute).
+      if (document.visibilityState === "visible") void refreshBreaking();
+    }, TICK_MS);
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
