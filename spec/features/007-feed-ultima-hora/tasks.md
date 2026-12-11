@@ -20,4 +20,4 @@
   - [ ] El chip del departamento se lee como «<Departamento>: quitar el filtro de departamento».
   - [ ] En el móvil, el asa del panel dice su altura («asomado», «a media altura», «completo»).
 - [x] Validar contra los criterios de aceptación de `spec.md`.
-- [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
+- [x] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
