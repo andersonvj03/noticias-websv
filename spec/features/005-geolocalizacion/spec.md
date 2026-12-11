@@ -1,6 +1,6 @@
 # 005 · Geolocalización de noticias
 
-**Estado:** implementada (pendiente de revisión)
+**Estado:** hecha
 
 ## Qué hace
 
