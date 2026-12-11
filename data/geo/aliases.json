@@ -1,0 +1,551 @@
+{
+  "$comment": "Variantes de nombres y lugares de interés para el geolocalizador (feature 005). `code` es el código OCHA del área (SLV.001 departamento, SLV.001.001 municipio, SLV.001.001.001 distrito). `pnpm geo:build` lo combina con los nombres oficiales en data/geo/gazetteer.json.",
+  "variants": [
+    {
+      "term": "Soya",
+      "code": "SLV.010.002.003"
+    },
+    {
+      "term": "Nueva San Salvador",
+      "code": "SLV.005.006.002"
+    },
+    {
+      "term": "Ciudad Delgado",
+      "code": "SLV.010.001.003"
+    },
+    {
+      "term": "SS",
+      "code": "SLV.010",
+      "exactCase": true
+    },
+    {
+      "term": "Chalate",
+      "code": "SLV.003"
+    },
+    {
+      "term": "Zacate",
+      "code": "SLV.006.002.003"
+    },
+    {
+      "term": "Gotera",
+      "code": "SLV.008.002.010"
+    },
+    {
+      "term": "Opico",
+      "code": "SLV.005.001.002"
+    },
+    {
+      "term": "Ataco",
+      "code": "SLV.001.001.003"
+    },
+    {
+      "term": "Quetzaltepeque",
+      "code": "SLV.005.004.001"
+    },
+    {
+      "term": "Santa Rosa de Lima",
+      "code": "SLV.007.001.010"
+    },
+    {
+      "term": "Puerto de La Libertad",
+      "code": "SLV.005.002.003"
+    },
+    {
+      "term": "Puerto La Libertad",
+      "code": "SLV.005.002.003"
+    },
+    {
+      "term": "Puerto de Acajutla",
+      "code": "SLV.013.004.001"
+    },
+    {
+      "term": "Puerto de La Unión",
+      "code": "SLV.007.002.004"
+    },
+    {
+      "term": "Puerto La Unión",
+      "code": "SLV.007.002.004"
+    },
+    {
+      "term": "ciudad de San Salvador",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "capital salvadoreña",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "ciudad de San Miguel",
+      "code": "SLV.009.001.005"
+    },
+    {
+      "term": "ciudad de Santa Ana",
+      "code": "SLV.012.001.001"
+    },
+    {
+      "term": "ciudad de Sonsonate",
+      "code": "SLV.013.001.004"
+    },
+    {
+      "term": "ciudad de Usulután",
+      "code": "SLV.014.001.010"
+    },
+    {
+      "term": "ciudad de San Vicente",
+      "code": "SLV.011.002.003"
+    },
+    {
+      "term": "ciudad de La Unión",
+      "code": "SLV.007.002.004"
+    },
+    {
+      "term": "ciudad de Ahuachapán",
+      "code": "SLV.001.001.001"
+    },
+    {
+      "term": "ciudad de Chalatenango",
+      "code": "SLV.003.003.004"
+    }
+  ],
+  "places": [
+    {
+      "term": "Lago de Ilopango",
+      "code": "SLV.010.002.001"
+    },
+    {
+      "term": "Lago de Coatepeque",
+      "code": "SLV.012.002.001"
+    },
+    {
+      "term": "Lago de Güija",
+      "code": "SLV.012.003.002"
+    },
+    {
+      "term": "Laguna de Alegría",
+      "code": "SLV.014.002.001"
+    },
+    {
+      "term": "Surf City",
+      "code": "SLV.005.002"
+    },
+    {
+      "term": "El Tunco",
+      "code": "SLV.005.002.004"
+    },
+    {
+      "term": "El Sunzal",
+      "code": "SLV.005.002.004"
+    },
+    {
+      "term": "El Zonte",
+      "code": "SLV.005.002.001"
+    },
+    {
+      "term": "Playa San Diego",
+      "code": "SLV.005.002.003"
+    },
+    {
+      "term": "Playa El Majahual",
+      "code": "SLV.005.002.003"
+    },
+    {
+      "term": "Parque Deininger",
+      "code": "SLV.005.002.003"
+    },
+    {
+      "term": "Deininger",
+      "code": "SLV.005.002.003"
+    },
+    {
+      "term": "Playa El Cuco",
+      "code": "SLV.009.001.001"
+    },
+    {
+      "term": "Playa Las Flores",
+      "code": "SLV.009.001.001"
+    },
+    {
+      "term": "Playa El Espino",
+      "code": "SLV.014.001.004"
+    },
+    {
+      "term": "Costa del Sol",
+      "code": "SLV.006.001.008"
+    },
+    {
+      "term": "Barra de Santiago",
+      "code": "SLV.001.003.002"
+    },
+    {
+      "term": "Los Cóbanos",
+      "code": "SLV.013.004.001"
+    },
+    {
+      "term": "Bahía de Jiquilisco",
+      "code": "SLV.014.003.001"
+    },
+    {
+      "term": "Golfo de Fonseca",
+      "code": "SLV.007.002"
+    },
+    {
+      "term": "Isla Zacatillo",
+      "code": "SLV.007.002.005"
+    },
+    {
+      "term": "Isla Meanguera",
+      "code": "SLV.007.002.005"
+    },
+    {
+      "term": "Aeropuerto Internacional de El Salvador",
+      "code": "SLV.006.003.005"
+    },
+    {
+      "term": "Aeropuerto Internacional Monseñor Romero",
+      "code": "SLV.006.003.005"
+    },
+    {
+      "term": "Aeropuerto de Comalapa",
+      "code": "SLV.006.003.005"
+    },
+    {
+      "term": "Aeropuerto Internacional",
+      "code": "SLV.006.003.005"
+    },
+    {
+      "term": "CECOT",
+      "code": "SLV.011.002.004"
+    },
+    {
+      "term": "Centro de Confinamiento del Terrorismo",
+      "code": "SLV.011.002.004"
+    },
+    {
+      "term": "Mariona",
+      "code": "SLV.010.001.001"
+    },
+    {
+      "term": "Centro Penal La Esperanza",
+      "code": "SLV.010.001.001"
+    },
+    {
+      "term": "Bitcoin City",
+      "code": "SLV.007.002.001"
+    },
+    {
+      "term": "Centro Histórico de San Salvador",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Centro Histórico",
+      "code": "SLV.010.001.005",
+      "weak": true
+    },
+    {
+      "term": "centro de San Salvador",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Colonia Escalón",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Zona Rosa",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Plaza Libertad",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Plaza Gerardo Barrios",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Palacio Nacional",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Catedral Metropolitana",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Mercado Central",
+      "code": "SLV.010.001.005",
+      "weak": true
+    },
+    {
+      "term": "Mercado San Miguelito",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Mercado Nocturno de San Salvador",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Parque Cuscatlán",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Hospital Rosales",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Hospital Nacional Rosales",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Hospital Bloom",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Hospital El Salvador",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Hospital Zacamil",
+      "code": "SLV.010.001.004"
+    },
+    {
+      "term": "Estadio Cuscatlán",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Estadio Jorge Mágico González",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Estadio Nacional",
+      "code": "SLV.005.003.001"
+    },
+    {
+      "term": "Estadio Óscar Quiteño",
+      "code": "SLV.012.001.001"
+    },
+    {
+      "term": "Estadio Quiteño",
+      "code": "SLV.012.001.001"
+    },
+    {
+      "term": "Estadio Juan Francisco Barraza",
+      "code": "SLV.009.001.005"
+    },
+    {
+      "term": "MUPI",
+      "code": "SLV.010.001.005",
+      "exactCase": true
+    },
+    {
+      "term": "Museo de la Palabra y la Imagen",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Ciudad Universitaria",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Bulevar de los Próceres",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Torre Futura",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Multiplaza",
+      "code": "SLV.005.003.001"
+    },
+    {
+      "term": "Plaza Mundo Soyapango",
+      "code": "SLV.010.002.003"
+    },
+    {
+      "term": "Volcán de San Salvador",
+      "code": "SLV.005.006.002"
+    },
+    {
+      "term": "El Boquerón",
+      "code": "SLV.005.006.002"
+    },
+    {
+      "term": "Volcán de Santa Ana",
+      "code": "SLV.012"
+    },
+    {
+      "term": "Ilamatepec",
+      "code": "SLV.012"
+    },
+    {
+      "term": "Cerro Verde",
+      "code": "SLV.012"
+    },
+    {
+      "term": "Volcán de Izalco",
+      "code": "SLV.013.002.004"
+    },
+    {
+      "term": "Volcán Chaparrastique",
+      "code": "SLV.009.001.005"
+    },
+    {
+      "term": "Volcán de San Miguel",
+      "code": "SLV.009.001.005"
+    },
+    {
+      "term": "Volcán Chichontepec",
+      "code": "SLV.011.002.003"
+    },
+    {
+      "term": "Joya de Cerén",
+      "code": "SLV.005.001.002"
+    },
+    {
+      "term": "Tazumal",
+      "code": "SLV.012.004.002"
+    },
+    {
+      "term": "Parque Nacional El Imposible",
+      "code": "SLV.001.003.003"
+    },
+    {
+      "term": "Parque Nacional Montecristo",
+      "code": "SLV.012.003.002"
+    },
+    {
+      "term": "Montecristo",
+      "code": "SLV.012.003.002",
+      "weak": true
+    },
+    {
+      "term": "Paseo El Carmen",
+      "code": "SLV.005.006.002"
+    },
+    {
+      "term": "El Poy",
+      "code": "SLV.003.002.001"
+    },
+    {
+      "term": "frontera El Amatillo",
+      "code": "SLV.007.001.007"
+    },
+    {
+      "term": "El Amatillo",
+      "code": "SLV.007.001.007"
+    },
+    {
+      "term": "frontera La Hachadura",
+      "code": "SLV.001.003.003"
+    },
+    {
+      "term": "La Hachadura",
+      "code": "SLV.001.003.003"
+    },
+    {
+      "term": "frontera Las Chinamas",
+      "code": "SLV.001.001.001"
+    },
+    {
+      "term": "Las Chinamas",
+      "code": "SLV.001.001.001"
+    },
+    {
+      "term": "frontera San Cristóbal",
+      "code": "SLV.012.004.001"
+    },
+    {
+      "term": "Anillo Periférico",
+      "code": "SLV.010"
+    },
+    {
+      "term": "Carretera de Oro",
+      "code": "SLV.010.002"
+    },
+    {
+      "term": "Ruta de las Flores",
+      "code": "SLV.001",
+      "weak": true
+    },
+    {
+      "term": "Museo Marte",
+      "code": "SLV.010.001.005"
+    },
+    {
+      "term": "Museo de Arte de El Salvador",
+      "code": "SLV.010.001.005"
+    }
+  ],
+  "$comment_weak": "Nombres oficiales que, solos, no bastan: se repiten en varios departamentos, son palabras comunes, nombres de persona o de lugares extranjeros. Solo cuentan si el texto menciona también su departamento o un municipio suyo.",
+  "weak": [
+    "San Lorenzo",
+    "San Isidro",
+    "San Fernando",
+    "San Rafael",
+    "El Carmen",
+    "El Rosario",
+    "Santo Domingo",
+    "Dolores",
+    "Victoria",
+    "El Paraíso",
+    "La Reina",
+    "Santa Rita",
+    "La Palma",
+    "San Ignacio",
+    "Comalapa",
+    "La Laguna",
+    "Candelaria",
+    "San Cristóbal",
+    "San Ramón",
+    "Colón",
+    "Jerusalén",
+    "Bolívar",
+    "El Sauce",
+    "San José",
+    "Corinto",
+    "Meanguera",
+    "San Carlos",
+    "San Simón",
+    "Sociedad",
+    "Carolina",
+    "San Antonio",
+    "San Gerardo",
+    "San Jorge",
+    "Delgado",
+    "San Martín",
+    "San Marcos",
+    "Santo Tomás",
+    "Guadalupe",
+    "Santa Clara",
+    "San Sebastián",
+    "California",
+    "Santa Elena",
+    "Santa María",
+    "Alegría",
+    "Berlín",
+    "El Triunfo",
+    "Nueva Granada",
+    "San Agustín",
+    "Armenia",
+    "San Julián",
+    "El Porvenir",
+    "El Congo",
+    "Masahuat",
+    "Agua Caliente",
+    "Ojos de Agua",
+    "Las Vueltas",
+    "Nombre de Jesús",
+    "El Divisadero",
+    "San Francisco Javier",
+    "Verapaz",
+    "El Tránsito",
+    "Mercedes Umaña",
+    "San Dionisio",
+    "Concepción Batres",
+    "Azacualpa",
+    "Coatepeque",
+    "Tacuba",
+    "San Matías",
+    "San Emigdio",
+    "Santa Isabel Ishuatán",
+    "San Alejo"
+  ]
+}

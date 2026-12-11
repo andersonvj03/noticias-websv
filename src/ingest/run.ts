@@ -3,12 +3,15 @@
  * fetch → parse → normalize → dedupe → classify → persist, isolated per source.
  */
 import type { Queryable } from "../db/types";
+import { getGeolocator } from "../geo/geolocate";
+import { locateNews, type AiBudget } from "../geo/locate";
+import type { Geolocator } from "../geo/resolve";
 import { FeedError } from "../lib/errors";
 import { createClassifier, type Classifier } from "./classify";
 import { assertAllowed, fetchFeed, fetchRobots, mapWithConcurrency, type FetchLike } from "./fetch";
 import { normalizeItem, type NormalizedItem } from "./normalize";
 import { parseFeed } from "./parse";
-import { persistItems, recordFailure, recordSuccess, syncSources } from "./persist";
+import { existingHashes, persistItems, recordFailure, recordSuccess, syncSources } from "./persist";
 import type { Robots } from "./robots";
 import { loadCatalog, type SourceEntry } from "./sources";
 
@@ -43,6 +46,9 @@ export interface IngestOptions {
   now?: () => Date;
   catalog?: SourceEntry[];
   classify?: Classifier;
+  geolocate?: Geolocator;
+  /** AI fallback with its remaining calls, or null when disabled (see src/ingest/ai.ts). */
+  ai?: AiBudget | null;
 }
 
 function feedRequestUrl(source: SourceEntry, now: Date): string {
@@ -58,6 +64,8 @@ export async function runIngest({
   now = () => new Date(),
   catalog = loadCatalog(),
   classify = createClassifier(),
+  geolocate = getGeolocator(),
+  ai = null,
 }: IngestOptions): Promise<IngestReport> {
   const started = now();
   const active = catalog.filter((s) => s.active);
@@ -107,11 +115,18 @@ export async function runIngest({
       report.skipped += skipped;
       report.items = unique.size;
 
-      const classified = [...unique.values()].map((item) => ({
-        ...item,
-        category: classify(item.title, item.summary),
-      }));
-      report.inserted = await persistItems(db, state.id, classified, detectedAt);
+      // Only new items are classified and geolocated (the AI fallback costs money).
+      const known = await existingHashes(db, [...unique.keys()]);
+      const fresh = [...unique.values()].filter((item) => !known.has(item.urlHash));
+      const enriched = [];
+      for (const item of fresh) {
+        enriched.push({
+          ...item,
+          category: classify(item.title, item.summary),
+          ...(await locateNews(item, geolocate, ai)),
+        });
+      }
+      report.inserted = await persistItems(db, state.id, enriched, detectedAt);
       report.duplicates = report.items - report.inserted;
       await recordSuccess(db, state.id, detectedAt, {
         etag: response.etag,

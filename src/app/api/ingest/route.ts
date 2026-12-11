@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { getDb } from "@/db/client";
+import { aiBudgetFor } from "@/ingest/ai";
 import { runIngest } from "@/ingest/run";
 import { getServerEnv } from "@/lib/env";
 
@@ -23,7 +24,8 @@ async function handle(request: Request) {
   if (!isAuthorized(request)) {
     return Response.json({ error: "No autorizado" }, { status: 401, headers: NO_STORE });
   }
-  const report = await runIngest({ db: getDb() });
+  const db = getDb();
+  const report = await runIngest({ db, ai: await aiBudgetFor(db, getServerEnv(), new Date()) });
   console.info(
     "[ingest]",
     JSON.stringify({

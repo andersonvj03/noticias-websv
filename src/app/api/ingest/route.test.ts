@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const runIngest = vi.fn();
 vi.mock("@/ingest/run", () => ({ runIngest }));
 vi.mock("@/db/client", () => ({ getDb: () => ({}) }));
+vi.mock("@/ingest/ai", () => ({ aiBudgetFor: async () => null }));
 
 const SECRET = "s".repeat(40);
 vi.stubEnv("CRON_SECRET", SECRET);

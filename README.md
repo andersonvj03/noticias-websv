@@ -53,6 +53,14 @@ Las noticias vienen de los RSS públicos de los medios de [`data/sources.json`](
 - `pnpm ingest:schedule --status` muestra las últimas ejecuciones.
 - `pnpm ingest:schedule --remove` borra la tarea.
 
+## Geolocalización
+
+Cada noticia nueva se ubica con reglas sobre un buscador de lugares (gazetteer) de departamentos, municipios, distritos y lugares de interés. Las fuentes editables son [`data/geo/aliases.json`](data/geo/aliases.json) y [`data/geo/stoplist.json`](data/geo/stoplist.json); `pnpm geo:build` regenera el gazetteer a partir de ellas.
+
+- **Respaldo con IA:** con `AI_GEOLOCATION_ENABLED=true` y una `ANTHROPIC_API_KEY`, las noticias que las reglas dejan como nacionales se consultan a Claude Haiku 5.5, con un tope diario.
+- `pnpm geo:eval` mide la precisión sobre [`src/geo/eval/labeled.jsonl`](src/geo/eval/labeled.jsonl).
+- `pnpm geo:backfill` ubica las noticias guardadas antes de esta función (`--dry-run` para solo simular).
+
 ## Datos geográficos
 
 Los límites de departamentos, municipios y distritos (división territorial de 2024) vienen del COD-AB de OCHA publicado en HDX. Los originales están en `data/geo/raw/`, y `pnpm geo:build` genera a partir de ellos los GeoJSON simplificados de `public/geo/`. La fuente, la licencia y sus limitaciones están en [`data/geo/LICENSE.md`](data/geo/LICENSE.md).

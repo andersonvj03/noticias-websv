@@ -64,11 +64,20 @@ describe.skipIf(!db)("ingesta contra la base de datos", () => {
         });
 
         const rows = await tx
-          .select({ title: news.title, category: news.category, geoLevel: news.geoLevel })
+          .select({
+            title: news.title,
+            geoLevel: news.geoLevel,
+            geoMethod: news.geoMethod,
+            code: news.districtCode,
+            department: news.departmentCode,
+          })
           .from(news)
           .where(like(news.url, "https://diario.example/%"));
         expect(rows).toHaveLength(2);
-        expect(rows.every((r) => r.geoLevel === "nacional")).toBe(true);
+        // Geolocated on the way in (feature 005): "en San Miguel" → department, Suchitoto → district.
+        expect(rows.every((r) => r.geoMethod === "gazetteer")).toBe(true);
+        const byLevel = Object.fromEntries(rows.map((r) => [r.geoLevel, r.department]));
+        expect(byLevel).toEqual({ departamento: "SLV.009", distrito: "SLV.004" });
 
         const [state] = await tx
           .select({ lastError: sources.lastError, lastSuccessAt: sources.lastSuccessAt })

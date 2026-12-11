@@ -10,3 +10,4 @@ spec
 # Geo data: raw files keep their published checksums; public/geo is generated (pnpm geo:build)
 data/geo/raw
 public/geo
+data/geo/gazetteer.json

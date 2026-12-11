@@ -2,6 +2,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../src/db/schema";
+import { aiBudgetFor } from "../src/ingest/ai";
 import { runIngest } from "../src/ingest/run";
 import { getServerEnv } from "../src/lib/env";
 
@@ -9,7 +10,8 @@ async function main() {
   const env = getServerEnv();
   const client = postgres(env.DATABASE_URL, { prepare: false, max: 4 });
   try {
-    const report = await runIngest({ db: drizzle(client, { schema }) });
+    const db = drizzle(client, { schema });
+    const report = await runIngest({ db, ai: await aiBudgetFor(db, env, new Date()) });
     console.table(
       report.sources.map((s) => ({
         medio: s.name,

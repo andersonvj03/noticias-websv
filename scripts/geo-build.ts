@@ -2,7 +2,9 @@
  * Builds the simplified GeoJSON served to the map — spec/features/002-mapa-el-salvador/plan.md
  *
  * Input:  data/geo/raw/slv_admin{1,2,3}.geojson (OCHA COD-AB, see data/geo/LICENSE.md)
+ *         data/geo/aliases.json (variants and places of interest, edited by hand)
  * Output: public/geo/{departamentos,municipios,distritos}.json
+ *         data/geo/gazetteer.json (names the geolocator searches for, feature 005)
  *
  * Districts are simplified once and municipios/departamentos are dissolved from them,
  * so the three levels share exactly the same borders at every zoom.
@@ -11,12 +13,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import type { FeatureCollection, MultiPolygon, Point, Polygon, Position } from "geojson";
+import { buildGazetteer } from "../src/geo/gazetteer";
 import { slugify } from "../src/lib/slug";
 import {
   EXPECTED_COUNTS,
   type AreaCollection,
   type AreaFeature,
   type AreaLevel,
+  type AreaProperties,
   type BBox,
 } from "../src/types/geo";
 
@@ -27,6 +31,8 @@ const mapshaper = createRequire(import.meta.url)("mapshaper") as {
 
 const RAW = "data/geo/raw";
 const OUT = "public/geo";
+const ALIASES = "data/geo/aliases.json";
+const GAZETTEER = "data/geo/gazetteer.json";
 /** Share of vertices kept (Visvalingam). Tuned so the initial file stays far below 150 KB gzip. */
 const SIMPLIFY = "15%";
 /** ~11 m: plenty for a country-scale map. */
@@ -99,6 +105,7 @@ async function main() {
 
   mkdirSync(OUT, { recursive: true });
   const codes = new Set<string>();
+  const allAreas: AreaProperties[] = [];
 
   for (const layer of LAYERS) {
     const raw = shapes[`${layer.file}.json`];
@@ -143,6 +150,7 @@ async function main() {
       fail(`${layer.file}: ${features.length} áreas, se esperaban ${EXPECTED_COUNTS[layer.level]}`);
     }
     features.forEach((f) => codes.add(f.properties.code));
+    allAreas.push(...features.map((f) => f.properties));
 
     const collection: AreaCollection = { type: "FeatureCollection", features };
     const json = JSON.stringify(collection);
@@ -155,6 +163,11 @@ async function main() {
       fail(`la capa inicial supera 150 KB gzip (${(gz / 1024).toFixed(0)} KB)`);
     }
   }
+
+  const gazetteer = buildGazetteer(allAreas, JSON.parse(readFileSync(ALIASES, "utf8")));
+  writeFileSync(GAZETTEER, `${JSON.stringify(gazetteer, null, 1)}\n`);
+  const places = gazetteer.filter((e) => e.kind === "place").length;
+  console.log(`✓ ${GAZETTEER} — ${gazetteer.length} nombres (${places} lugares de interés)`);
 }
 
 main().catch((error: unknown) => fail(error instanceof Error ? error.message : String(error)));
