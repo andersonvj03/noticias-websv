@@ -12,4 +12,4 @@
 - [x] E2E: insertar una noticia en la BD de pruebas y verificar que el punto aparece en ≤ 5 s.
 - [x] Prueba de rendimiento con 500 noticias (simuladas en Playwright, sin tocar la base).
 - [x] Validar contra los criterios de aceptación de `spec.md`.
-- [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
+- [x] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.

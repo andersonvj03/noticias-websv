@@ -9,14 +9,14 @@ Orden y estado de las features. Cada entrada apunta a su carpeta en `features/`.
 - **[003 · Modelo de datos y API de noticias](../features/003-modelo-datos-api/spec.md)** — terminada el 2026-12-10. Tablas `sources`/`news` en Supabase con PostGIS, invariantes en `CHECK`, RLS de solo lectura y Realtime; `GET /api/news` con filtros, cursor, GeoJSON y caché de 30 s en el CDN (contrato en `docs/api.md`).
 - **[004 · Ingesta de noticias](../features/004-ingesta-noticias/spec.md)** — terminada el 2026-12-10. 8 medios salvadoreños por RSS (respetando robots.txt), normalización, deduplicación y clasificación por palabras clave; `pg_cron` en Supabase llama a `/api/ingest` cada 5 min (el plan Hobby de Vercel solo permite crons diarios).
 - **[005 · Geolocalización de noticias](../features/005-geolocalizacion/spec.md)** — terminada el 2026-12-10. Gazetteer de 262 distritos con variantes, lugares de interés y stoplist; reglas con confianza ≥ 0,6 (ante la duda, `nacional`) integradas en la ingesta, respaldo opcional con Claude Haiku 5.5 y evaluación con 169 titulares reales etiquetados (`pnpm geo:eval`).
+- **[006 · Noticias en tiempo real en el mapa](../features/006-tiempo-real-mapa/spec.md)** — terminada el 2026-12-11. Noticias de las últimas 24 h como puntos por categoría (halo «nuevo» y atenuadas tras 6 h), agrupadas en burbujas, con pulso al llegar por Supabase Realtime (sondeo de respaldo cada 60 s), tarjeta con enlace al medio y contadores en vivo por departamento.
 
 ## Siguiente 🔜
 
 Orden de implementación propuesto. Una sola feature "en curso" a la vez.
 
-1. **[006 · Noticias en tiempo real en el mapa](../features/006-tiempo-real-mapa/spec.md)** — puntos que aparecen con animación, agrupación y popups.
-2. **[007 · Feed lateral y última hora](../features/007-feed-ultima-hora/spec.md)** — lista sincronizada con el mapa y teletipo de última hora.
-3. **[008 · Filtros y línea de tiempo](../features/008-filtros-linea-tiempo/spec.md)** — filtrar por categoría, departamento y hora; reproducir el día.
+1. **[007 · Feed lateral y última hora](../features/007-feed-ultima-hora/spec.md)** — lista sincronizada con el mapa y teletipo de última hora.
+2. **[008 · Filtros y línea de tiempo](../features/008-filtros-linea-tiempo/spec.md)** — filtrar por categoría, departamento y hora; reproducir el día.
 
 **Hito MVP:** 001–007 desplegadas en producción con al menos 6 fuentes activas.
 
