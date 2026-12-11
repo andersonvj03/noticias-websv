@@ -10,4 +10,4 @@
 - [x] Prueba de rendimiento: aplicar filtros con 500 noticias en < 200 ms.
 - [x] E2E: abrir URL con filtros restaura el estado; reproducir el día completa la animación.
 - [x] Validar contra los criterios de aceptación de `spec.md`.
-- [ ] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
+- [x] Mover la feature a "Hecho" en `../../constitution/roadmap.md`.
