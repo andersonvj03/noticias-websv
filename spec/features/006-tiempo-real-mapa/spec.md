@@ -1,6 +1,6 @@
 # 006 · Noticias en tiempo real en el mapa
 
-**Estado:** propuesta
+**Estado:** implementada (pendiente de revisión)
 
 ## Qué hace
 

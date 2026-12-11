@@ -1,0 +1,221 @@
+import {
+  Marker,
+  Popup,
+  type GeoJSONSource,
+  type Map as MapLibreMap,
+  type MapGeoJSONFeature,
+} from "maplibre-gl";
+import { createRoot, type Root } from "react-dom/client";
+import { NewsCard } from "./NewsCard";
+import { pulseData, toMapData, PULSE_MS, type MapNewsProperties } from "./news-data";
+import {
+  addNewsLayers,
+  newsPaint,
+  readNewsColors,
+  NEWS_LAYERS,
+  NEWS_SOURCE,
+  PULSE_SOURCE,
+} from "./news-layers";
+import { useNewsStore } from "./news-store";
+import type { MapColors } from "./style";
+
+/** Ingestion inserts in bursts: redraw at most twice per second (spec 006). */
+const SET_DATA_THROTTLE_MS = 500;
+
+type PaintProperty = Parameters<MapLibreMap["setPaintProperty"]>[1];
+type PaintValue = Parameters<MapLibreMap["setPaintProperty"]>[2];
+
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * News on top of the area layers: clustered points (bubbles are HTML buttons, so they are
+ * focusable and need no glyph server), a "new" halo, the pulse of live arrivals and the card.
+ * Returns `repaint` (theme change) and `dispose`.
+ */
+export function attachNews(map: MapLibreMap, container: HTMLElement, colors: MapColors) {
+  addNewsLayers(map, readNewsColors(colors));
+
+  const clusterMarkers = new Map<string, Marker>();
+  let popup: Popup | null = null;
+  let popupRoot: Root | null = null;
+  let throttle: ReturnType<typeof setTimeout> | undefined;
+  let lastDraw = 0;
+  let frame = 0;
+  let disposed = false;
+
+  const newsSource = () => map.getSource(NEWS_SOURCE) as GeoJSONSource | undefined;
+  const pulseSource = () => map.getSource(PULSE_SOURCE) as GeoJSONSource | undefined;
+
+  function draw() {
+    lastDraw = Date.now();
+    const { items, now } = useNewsStore.getState();
+    const data = toMapData(items.values(), now);
+    void newsSource()?.setData(data);
+    container.dataset.newsCount = String(data.features.length);
+    startPulse();
+  }
+
+  function scheduleDraw() {
+    if (throttle) return;
+    const wait = Math.max(0, SET_DATA_THROTTLE_MS - (Date.now() - lastDraw));
+    throttle = setTimeout(() => {
+      throttle = undefined;
+      if (!disposed) draw();
+    }, wait);
+  }
+
+  // --- Pulse of live arrivals -----------------------------------------------------------
+  function startPulse() {
+    if (!frame) frame = requestAnimationFrame(animatePulse);
+  }
+
+  function animatePulse() {
+    frame = 0;
+    const { items, arrivals } = useNewsStore.getState();
+    const now = Date.now();
+    const reduced = prefersReducedMotion();
+    const data = pulseData(items, arrivals, now);
+    if (reduced) {
+      // No motion: a fixed ring for the same time instead of the expanding one.
+      for (const f of data.features) f.properties.t = 0.35;
+    }
+    void pulseSource()?.setData(data);
+    const pending = [...arrivals.values()].some((start) => now - start < PULSE_MS);
+    if (pending) frame = requestAnimationFrame(animatePulse);
+  }
+
+  // --- Cluster bubbles ------------------------------------------------------------------
+  function updateClusters() {
+    if (!map.getSource(NEWS_SOURCE) || !map.isSourceLoaded(NEWS_SOURCE)) return;
+    // Cluster ids are reused after setData, so the key includes the count and position.
+    const seen = new Set<string>();
+    for (const feature of map.querySourceFeatures(NEWS_SOURCE)) {
+      const props = feature.properties as {
+        cluster?: boolean;
+        cluster_id?: number;
+        point_count?: number;
+      };
+      if (!props.cluster || props.cluster_id === undefined) continue;
+      const count = props.point_count ?? 0;
+      const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
+      const key = `${props.cluster_id}:${count}:${lng.toFixed(5)},${lat.toFixed(5)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (!clusterMarkers.has(key)) {
+        clusterMarkers.set(key, createClusterMarker(props.cluster_id, count, [lng, lat]));
+      }
+    }
+    for (const [id, marker] of clusterMarkers) {
+      if (!seen.has(id)) {
+        marker.remove();
+        clusterMarkers.delete(id);
+      }
+    }
+  }
+
+  function createClusterMarker(clusterId: number, count: number, lngLat: [number, number]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = count > 999 ? "999+" : String(count);
+    button.setAttribute("aria-label", `${count} noticias agrupadas. Acercar para separarlas`);
+    button.dataset.cluster = String(count);
+    const size = Math.round(Math.min(52, 26 + Math.log2(count) * 5));
+    button.style.width = button.style.height = `${size}px`;
+    button.className =
+      "grid place-items-center rounded-full border-2 border-bg bg-accent font-mono text-[0.7rem] font-semibold text-bg shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_30%,transparent)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void zoomIntoCluster(clusterId, lngLat);
+    });
+    return new Marker({ element: button, anchor: "center" }).setLngLat(lngLat).addTo(map);
+  }
+
+  async function zoomIntoCluster(clusterId: number, center: [number, number]) {
+    const source = newsSource();
+    if (!source) return;
+    const zoom = await source.getClusterExpansionZoom(clusterId);
+    map.easeTo({
+      center,
+      zoom: Math.min(zoom, map.getMaxZoom()),
+      duration: prefersReducedMotion() ? 0 : 600,
+    });
+  }
+
+  // --- Card -----------------------------------------------------------------------------
+  function closePopup() {
+    popup?.remove();
+  }
+
+  function openCard(feature: MapGeoJSONFeature) {
+    closePopup();
+    const props = feature.properties as MapNewsProperties;
+    const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
+    const node = document.createElement("div");
+    popupRoot = createRoot(node);
+    popupRoot.render(<NewsCard news={props} now={Date.now()} />);
+    const current = new Popup({ maxWidth: "18rem", offset: 12, className: "news-popup" })
+      .setLngLat([lng, lat])
+      .setDOMContent(node)
+      .addTo(map);
+    current.on("close", () => {
+      const root = popupRoot;
+      popupRoot = null;
+      if (popup === current) {
+        popup = null;
+        delete container.dataset.openNews;
+      }
+      // Unmount after MapLibre detaches the node, outside React's render phase.
+      queueMicrotask(() => root?.unmount());
+    });
+    popup = current;
+    container.dataset.openNews = props.id;
+  }
+
+  /** The news point under the cursor, if any (takes priority over the areas). */
+  function pointAt(point: { x: number; y: number }) {
+    const [feature] = map.queryRenderedFeatures([point.x, point.y], {
+      layers: [NEWS_LAYERS.points],
+    });
+    return feature ?? null;
+  }
+
+  // --- Wiring ---------------------------------------------------------------------------
+  const unsubscribe = useNewsStore.subscribe((state, prev) => {
+    if (state.items !== prev.items || state.now !== prev.now) scheduleDraw();
+    else if (state.arrivals !== prev.arrivals) startPulse();
+  });
+  map.on("data", (e) => {
+    if (
+      "sourceId" in e &&
+      e.sourceId === NEWS_SOURCE &&
+      "isSourceLoaded" in e &&
+      e.isSourceLoaded
+    ) {
+      updateClusters();
+    }
+  });
+  map.on("moveend", updateClusters);
+  draw();
+
+  return {
+    pointAt,
+    openCard,
+    repaint(next: MapColors) {
+      const paint = newsPaint(readNewsColors(next));
+      for (const [layerId, props] of Object.entries(paint)) {
+        if (!map.getLayer(layerId)) continue;
+        for (const [prop, value] of Object.entries(props)) {
+          map.setPaintProperty(layerId, prop as PaintProperty, value as PaintValue);
+        }
+      }
+    },
+    dispose() {
+      disposed = true;
+      unsubscribe();
+      clearTimeout(throttle);
+      cancelAnimationFrame(frame);
+      closePopup();
+      for (const marker of clusterMarkers.values()) marker.remove();
+    },
+  };
+}

@@ -1,7 +1,10 @@
 "use client";
 
 import type { BBox } from "@/types/geo";
+import { useMemo } from "react";
 import { useMapStore } from "./map-store";
+import { countByDepartment } from "./news-data";
+import { useNewsStore } from "./news-store";
 
 export interface DepartmentOption {
   code: string;
@@ -19,6 +22,9 @@ export function DepartmentList({ departments }: { departments: DepartmentOption[
   const selectedArea = useMapStore((s) => s.selectedArea);
   const selectArea = useMapStore((s) => s.selectArea);
   const selectedDepartment = selectedArea?.code.slice(0, 7);
+  const items = useNewsStore((s) => s.items);
+  const now = useNewsStore((s) => s.now);
+  const counts = useMemo(() => countByDepartment(items.values(), now), [items, now]);
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 p-3">
@@ -50,15 +56,23 @@ export function DepartmentList({ departments }: { departments: DepartmentOption[
         <ul className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
           {departments.map((d) => {
             const active = selectedDepartment === d.code;
+            const count = counts.get(d.code) ?? 0;
             return (
               <li key={d.code} className="shrink-0">
                 <button
                   type="button"
                   aria-pressed={active}
                   onClick={() => selectArea({ ...d, level: "departamento" })}
-                  className="rounded-full border border-line bg-surface/90 px-3 py-1.5 text-xs whitespace-nowrap text-fg backdrop-blur transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-bg"
+                  className="group rounded-full border border-line bg-surface/90 px-3 py-1.5 text-xs whitespace-nowrap text-fg backdrop-blur transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-bg"
                 >
                   {d.name}
+                  {count > 0 && " "}
+                  {count > 0 && (
+                    <span className="ml-0.5 font-mono text-[0.65rem] text-live group-aria-pressed:text-bg">
+                      {count}
+                      <span className="sr-only"> {count === 1 ? "noticia" : "noticias"} hoy</span>
+                    </span>
+                  )}
                 </button>
               </li>
             );

@@ -14,6 +14,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import { AREA_FILES, type AreaCollection, type AreaLevel, type AreaProperties } from "@/types/geo";
 import { useMapStore } from "./map-store";
+import { countByDepartment } from "./news-data";
+import { attachNews } from "./news-overlay";
+import { useNewsStore } from "./news-store";
 import {
   COUNTRY_BBOX,
   DEPARTMENT_LABEL_MAX_ZOOM,
@@ -124,7 +127,9 @@ export default function SalvadorMap() {
 
     const loaded = new Set<AreaLevel>();
     const labels: HTMLElement[] = [];
+    const labelCounts = new Map<string, HTMLElement>();
     let hovered: FeatureIdentifier | null = null;
+    let news: ReturnType<typeof attachNews> | null = null;
 
     async function loadLevel(level: AreaLevel) {
       if (loaded.has(level)) return;
@@ -140,15 +145,33 @@ export default function SalvadorMap() {
     function addDepartmentLabels(data: AreaCollection) {
       for (const { properties } of data.features) {
         const el = document.createElement("div");
-        el.textContent = properties.name;
+        el.append(properties.name);
         el.setAttribute("aria-hidden", "true");
         el.className =
-          "pointer-events-none font-mono text-[0.62rem] tracking-[0.14em] text-fg/80 uppercase whitespace-nowrap [text-shadow:0_0_4px_var(--bg),0_0_8px_var(--bg)]";
+          "pointer-events-none flex items-baseline gap-1.5 font-mono text-[0.62rem] tracking-[0.14em] text-fg/80 uppercase whitespace-nowrap [text-shadow:0_0_4px_var(--bg),0_0_8px_var(--bg)]";
+        // Live count of the department's news of the day (spec 006).
+        const count = document.createElement("span");
+        count.className = "font-semibold tracking-normal text-live";
+        el.append(count);
+        labelCounts.set(properties.code, count);
         labels.push(el);
         new Marker({ element: el, anchor: "center" }).setLngLat(properties.label).addTo(map);
       }
       syncLabels();
+      syncCounts();
     }
+
+    function syncCounts() {
+      const { items, now } = useNewsStore.getState();
+      const counts = countByDepartment(items.values(), now);
+      for (const [code, el] of labelCounts) {
+        const n = counts.get(code) ?? 0;
+        el.textContent = n ? String(n) : "";
+      }
+    }
+    const unsubscribeCounts = useNewsStore.subscribe((state, prev) => {
+      if (state.items !== prev.items || state.now !== prev.now) syncCounts();
+    });
 
     function syncLabels() {
       const zoom = map.getZoom();
@@ -229,6 +252,7 @@ export default function SalvadorMap() {
         source: "departamentos",
         paint: paint["departamentos-line"],
       });
+      news = attachNews(map, container, readMapColors());
 
       loadLevel("departamento")
         .then(() => setReady(true))
@@ -250,7 +274,18 @@ export default function SalvadorMap() {
       useMapStore.getState().setViewport({ lng, lat, zoom });
     });
 
+    // Cluster bubbles are HTML markers: their clicks also reach the map, which must ignore them.
+    const onMarker = (e: MapMouseEvent) =>
+      e.originalEvent.target instanceof Element &&
+      e.originalEvent.target.closest(".maplibregl-marker") !== null;
+
     map.on("mousemove", (e) => {
+      if (onMarker(e) || news?.pointAt(e.point)) {
+        setHover(null);
+        map.getCanvas().style.cursor = "pointer";
+        showTooltip(e, null);
+        return;
+      }
       const hit = featureAt(e);
       setHover(hit ? { source: SOURCE_ID[hit.level], id: hit.props.code } : null);
       map.getCanvas().style.cursor = hit ? "pointer" : "";
@@ -263,6 +298,13 @@ export default function SalvadorMap() {
     });
 
     map.on("click", (e) => {
+      if (onMarker(e)) return;
+      const point = news?.pointAt(e.point);
+      if (point) {
+        showTooltip(e, null);
+        news?.openCard(point);
+        return;
+      }
       const hit = featureAt(e);
       showTooltip(e, hit?.props ?? null);
       if (!hit) return;
@@ -272,7 +314,9 @@ export default function SalvadorMap() {
 
     // Repaint when the theme changes (toggle or system preference).
     const repaint = () => {
-      const paint = layerPaint(readMapColors());
+      const colors = readMapColors();
+      news?.repaint(colors);
+      const paint = layerPaint(colors);
       for (const [layerId, props] of Object.entries(paint)) {
         if (!map.getLayer(layerId)) continue;
         for (const [prop, value] of Object.entries(props)) {
@@ -289,6 +333,8 @@ export default function SalvadorMap() {
     media.addEventListener("change", repaint);
 
     return () => {
+      unsubscribeCounts();
+      news?.dispose();
       observer.disconnect();
       media.removeEventListener("change", repaint);
       map.remove();

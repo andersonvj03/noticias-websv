@@ -51,3 +51,12 @@ export function getPublicEnv(): PublicEnv {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   });
 }
+
+/** Like `getPublicEnv`, but `null` when unset (e.g. CI builds): live updates then fall back to polling. */
+export function tryGetPublicEnv(): PublicEnv | null {
+  try {
+    return getPublicEnv();
+  } catch {
+    return null;
+  }
+}

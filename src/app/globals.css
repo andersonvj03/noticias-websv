@@ -128,3 +128,34 @@
     }
   }
 }
+
+/* News card (MapLibre popup) in the theme colors — feature 006 */
+.news-popup .maplibregl-popup-content {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 10px 30px color-mix(in oklab, var(--bg) 60%, transparent);
+}
+.news-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.news-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.news-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--line);
+}
+.news-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.news-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.news-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--line);
+}
+.news-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--line);
+}
+.news-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--line);
+}
+.news-popup .maplibregl-popup-close-button {
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.4rem;
+}
