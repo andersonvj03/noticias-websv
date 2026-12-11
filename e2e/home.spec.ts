@@ -1,4 +1,8 @@
+import { mockNews } from "./news-fixtures";
 import { expect, test } from "@playwright/test";
+
+// No database in CI: serve an empty news window.
+test.beforeEach(({ page }) => mockNews(page, { count: 0 }));
 
 test.describe("Página base", () => {
   test("muestra cabecera, mapa y feed sin errores de consola", async ({ page }) => {

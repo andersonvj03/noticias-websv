@@ -1,3 +1,4 @@
+import { mockNews } from "./news-fixtures";
 import { expect, test, type Page } from "@playwright/test";
 
 const zoomOf = async (page: Page) =>
@@ -10,6 +11,9 @@ async function openMap(page: Page) {
   await expect(map).toHaveAttribute("data-zoom", /\d/);
   return map;
 }
+
+// No database in CI: serve an empty news window.
+test.beforeEach(({ page }) => mockNews(page, { count: 0 }));
 
 test.describe("Mapa de El Salvador", () => {
   test("dibuja el mapa sin errores y lista los 14 departamentos", async ({ page }) => {

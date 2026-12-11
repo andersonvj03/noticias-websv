@@ -1,8 +1,8 @@
-import { LiveIndicator, type LiveStatus } from "./LiveIndicator";
+import { ConnectedLiveIndicator } from "./ConnectedLiveIndicator";
 import { SalvadorClock } from "./SalvadorClock";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function SiteHeader({ liveStatus = "idle" }: { liveStatus?: LiveStatus }) {
+export function SiteHeader() {
   return (
     <header className="relative border-b border-line bg-bg">
       {/* Flag-blue rule: the only decorative flourish in the header. */}
@@ -18,11 +18,11 @@ export function SiteHeader({ liveStatus = "idle" }: { liveStatus?: LiveStatus })
         </div>
         <div className="flex items-center gap-4">
           <div className="hidden flex-col items-end gap-0.5 sm:flex">
-            <LiveIndicator status={liveStatus} />
+            <ConnectedLiveIndicator />
             <SalvadorClock />
           </div>
           <div className="sm:hidden">
-            <LiveIndicator status={liveStatus} compact />
+            <ConnectedLiveIndicator compact />
           </div>
           <ThemeToggle />
         </div>

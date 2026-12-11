@@ -20,11 +20,16 @@ describe("SiteHeader", () => {
 describe("LiveIndicator", () => {
   it("does not claim to be live until there is a live connection", () => {
     render(<LiveIndicator />);
-    expect(screen.getByRole("status").textContent).toBe("En preparación");
+    expect(screen.getByRole("status").textContent).toBe("Conectando…");
   });
 
   it("says 'En vivo' when connected", () => {
     render(<LiveIndicator status="live" />);
     expect(screen.getByRole("status").textContent).toBe("En vivo");
+  });
+
+  it("says 'Reconectando…' while the channel is down", () => {
+    render(<LiveIndicator status="reconnecting" />);
+    expect(screen.getByRole("status").textContent).toBe("Reconectando…");
   });
 });

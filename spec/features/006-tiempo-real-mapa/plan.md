@@ -27,3 +27,13 @@ Una fuente GeoJSON de MapLibre con `cluster: true` alimentada desde un store cli
 - **Ráfagas de inserciones** (la ingesta mete 30 noticias de golpe) — throttle de `setData` y pulso escalonado.
 - **Límites de conexiones Realtime del plan gratuito** — un solo canal por pestaña; cerrar al ocultar la pestaña (`visibilitychange`) y reabrir al volver.
 - **RLS mal configurado bloquea eventos** — test E2E que inserta y espera el punto.
+
+## Notas de implementación
+
+- **El evento de Realtime ya trae el punto como GeoJSON** (`geom` con `type` y `coordinates`) y el medio solo como `source_id`. No hace falta decodificar WKB: `src/lib/realtime/news-row.ts` valida la fila con zod y la convierte al mismo formato que `/api/news?format=geojson`. Los nombres de los medios se leen una vez con la clave pública (RLS permite leer `sources`). Medido: el punto aparece unos 0,3 s después del `INSERT`.
+- **Burbujas como marcadores HTML** en vez de una capa `symbol`: el mapa no tiene servidor de glifos (sin proveedor de teselas), y así cada burbuja es un `<button>` enfocable con su `aria-label`. Las coordenadas de los puntos siguen en WebGL (capa `news-points`).
+- **Un tema de canal nuevo por suscripción** (`news-live-N`): `removeChannel` es asíncrono y reutilizar el mismo tema al volver a la pestaña (o con Strict Mode) devolvía el canal que se estaba cerrando.
+- **Sondeo**: cada 60 s mientras el canal no está `SUBSCRIBED`, y dos lecturas al reconectar (al momento y a los 35 s, porque la API está cacheada 30 s en el CDN). El store deduplica por `id`.
+- **Contadores**: en la etiqueta de cada departamento del mapa y en la lista de departamentos (accesible por teclado). Cuentan las noticias geolocalizadas de las últimas 24 h.
+- **Rendimiento**: 500 noticias a 60 fps al arrastrar el mapa con GPU (GTX 1080), igual que sin noticias; con WebGL por software (SwiftShader) ~48 fps con y sin noticias. `e2e/performance.spec.ts` lo mide solo en local.
+- **E2E**: los tests del mapa simulan `/api/news` (en CI no hay base). `e2e/live-map.spec.ts` incluye un test solo local que inserta una noticia `[DEMO]` en Supabase, espera el punto y la borra.

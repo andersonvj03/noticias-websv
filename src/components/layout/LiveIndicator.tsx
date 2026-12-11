@@ -1,20 +1,22 @@
-export type LiveStatus = "live" | "reconnecting" | "idle";
+import type { NewsLiveStatus } from "@/components/map/news-store";
+
+export type LiveStatus = NewsLiveStatus;
 
 const LABELS: Record<LiveStatus, string> = {
   live: "En vivo",
   reconnecting: "Reconectando…",
-  // Honest real-time: until ingestion exists (feature 004/006) we don't claim to be live.
-  idle: "En preparación",
+  // Honest real-time: we only claim "En vivo" once the Realtime channel has joined.
+  connecting: "Conectando…",
 };
 
 const DOT: Record<LiveStatus, string> = {
   live: "bg-live animate-live-pulse",
   reconnecting: "bg-cat-transito",
-  idle: "bg-muted",
+  connecting: "bg-muted",
 };
 
 export function LiveIndicator({
-  status = "idle",
+  status = "connecting",
   compact = false,
 }: {
   status?: LiveStatus;
